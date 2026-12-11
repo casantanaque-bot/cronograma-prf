@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronograma PRF</title>
+<meta name="description" content="App de estudos com cronograma semanal de 10 semanas para concurso, com cronômetro e Pomodoro no topo. A pessoa escolhe a semana, dá play em um assunto para contar o tempo, marca questões, acertos e conclusão, e acompanha revisões de 24 horas, 7 e 30 dias. Visual escuro de rodovia à noite, com amarelo de faixa e azul de placa. Parecido com um planner de estudos ou ciclo de estudos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focado, direto, de quem estuda todo dia.
+   IDEA: painel de rodovia à noite: asfalto, faixa amarela, placa azul.
+   PICTURE: o cronômetro grande e a lista da semana são a própria imagem.
+   COLOUR/TYPE: asfalto + amarelo de faixa + azul de placa; Barlow / Barlow Condensed.
+   LAYOUT: barra do cronômetro, semanas, resumo, lista; empilha no celular. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f2ee,#121417);--panel:light-dark(#ffffff,#1b1e23);--line:light-dark(#dedcd4,#2a2e35);
+--ink:light-dark(#16181c,#eceae4);--mute:light-dark(#62656c,#9a9da4);--y:light-dark(#b88a00,#f5c400);
+--yfill:light-dark(#fff3c4,#3a3216);--b:light-dark(#1f5fbf,#5b93f0);--bfill:light-dark(#e3ecfb,#1a2a45);
+--g:light-dark(#227a3e,#57c47b);--gfill:light-dark(#e2f3e7,#16301f);--r:light-dark(#b3261e,#ff7b72);--rfill:light-dark(#fbe4e2,#3a1c1b);
+--o:light-dark(#b45a00,#f0a050);--ofill:light-dark(#fdebd9,#3a2814);--p:light-dark(#6b3fb0,#b493f0);--pfill:light-dark(#efe6fb,#2a2040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
+.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+.top::after{content:"";display:block;height:4px;background:repeating-linear-gradient(90deg,var(--y) 0 28px,transparent 28px 48px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding-block:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:8px 14px;min-height:40px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.clock{font-size:clamp(34px,6vw,48px);font-weight:700;line-height:1;letter-spacing:.5px}
+.clock small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);letter-spacing:0}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
+.ib.go{background:var(--y);border-color:var(--y);color:#111}
+.ib svg{width:20px;height:20px}
+.now{flex:1 1 260px;font-size:14px;color:var(--mute);line-height:1.3}
+.now b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.sync{font-size:12px;color:var(--mute)}
+.bk{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 10px;min-height:36px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+</style>
+<header class="top">
+  <div class="wrap bar">
+    <div class="seg" role="group" aria-label="Modo">
+      <button id="mCron" aria-pressed="true">Cronômetro</button>
+      <button id="mPomo" aria-pressed="false">Pomodoro</button>
+    </div>
+    <button class="ib go" id="play" aria-label="Iniciar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <button class="ib" id="reset" aria-label="Zerar e salvar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+    <div class="clock num" id="clock">00:00:00<small id="clockLbl">Cronômetro</small></div>
+    <div class="now" id="now"><b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.</div>
+    <span class="sync" id="sync">Carregando…</span>
+    <button class="bk" id="login" hidden>Entrar com Google</button>
+    <button class="bk" id="exp">Salvar backup</button>
+    <label class="bk">Restaurar backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
+  </div>
+</header>
+
+<style>
+.weeks{display:flex;gap:8px;overflow-x:auto;padding:16px 0 6px;scroll-snap-type:x mandatory}
+.wk{flex:0 0 auto;scroll-snap-align:start;min-width:92px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 12px;text-align:left}
+.wk b{display:block;font:700 18px "Barlow Condensed",sans-serif}
+.wk span{font-size:12px;color:var(--mute)}
+.wk i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.wk i::before{content:"";display:block;height:100%;width:var(--w);background:var(--g)}
+.wk[aria-pressed=true]{border-color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
+.wk.cur b::after{content:" · atual";font:600 11px Barlow,sans-serif;color:var(--y)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:#fff}
+.tabs em{font-style:normal;background:var(--r);color:#fff;border-radius:999px;padding:0 7px;margin-left:6px;font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 14px}
+.kpi{background:var(--panel);padding:12px 14px}
+.kpi b{display:block;font:700 28px/1.1 "Barlow Condensed",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
+</style>
+<main class="wrap">
+  <nav class="weeks" id="weeks" aria-label="Cronogramas"></nav>
+  <div class="tabs" role="group" aria-label="Visão">
+    <button id="tSem" aria-pressed="true">Cronograma da semana</button>
+    <button id="tRev" aria-pressed="false">Revisões de hoje<em id="revN" hidden>0</em></button>
+    <button id="tDis" aria-pressed="false">Progresso por matéria</button>
+  </div>
+  <section class="kpis" id="kpis" aria-label="Resumo"></section>
+
+<style>
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:40px}
+.lh{padding:14px 16px;border-bottom:1px solid var(--line);font-weight:600;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lh span{color:var(--mute);font-weight:500;font-size:14px}
+.row{display:grid;gap:10px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row.done{background:var(--gfill)}
+.row.on{box-shadow:inset 4px 0 0 var(--y)}
+.n{font:600 15px "Barlow Condensed",sans-serif;border:1px solid var(--line);border-radius:6px;text-align:center;padding:2px 0}
+.disc{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;justify-self:start;white-space:nowrap}
+.T0{background:var(--bfill);color:var(--b)}.T1{background:var(--ofill);color:var(--o)}.T2{background:var(--pfill);color:var(--p)}
+.tit{background:none;border:0;text-align:left;padding:6px 0;font-weight:500;line-height:1.3}
+.tit:hover{text-decoration:underline;text-decoration-color:var(--y)}
+.row.done .tit{color:var(--mute)}
+.stars{color:var(--y);letter-spacing:1px;font-size:13px;white-space:nowrap}
+.stars s{text-decoration:none;color:var(--line)}
+.tm,.pf{font:600 15px "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.pf.lo{color:var(--r)}.pf.hi{color:var(--g)}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;color:transparent}
+.row.done .chk{background:var(--g);border-color:var(--g);color:#fff}
+.chk svg{width:20px;height:20px}
+.pl{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
+.row.on .pl{background:var(--y);border-color:var(--y);color:#111}
+.pl svg{width:16px;height:16px}
+.ed{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:12px 0 6px}
+.ed label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ed input,.ed select,.ed textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-size:16px;color:var(--ink)}
+.ed textarea{grid-column:1/-1;min-height:70px;resize:vertical}
+.ed .wide{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.ed .wide button{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 12px;min-height:40px;color:var(--ink)}
+.due{color:var(--r);font-weight:600}
+@media(max-width:860px){
+ .row{grid-template-columns:34px minmax(0,1fr) auto auto;grid-template-areas:"n disc pl chk" "n tit tit tit" "n meta meta meta";row-gap:2px;padding:10px 12px}
+ .row>.n{grid-area:n;align-self:start}.row>.disc{grid-area:disc}.row>.tit{grid-area:tit}.row>.pl{grid-area:pl}.row>.chk{grid-area:chk}
+ .row>.meta{grid-area:meta;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+ .row>.ed{grid-column:1/-1}
+}
+@media(min-width:861px){.row{grid-template-columns:38px 44px minmax(120px,190px) 96px minmax(0,1fr) 84px 76px 56px 44px;grid-template-areas:'n chk disc tipo tit rel tm pf pl'}.row>.meta{display:contents}.row>.n{grid-area:n}.row>.chk{grid-area:chk}.row>.disc{grid-area:disc}.meta>.pill{grid-area:tipo}.row>.tit{grid-area:tit}.meta>.stars{grid-area:rel}.meta>.tm{grid-area:tm}.meta>.pf{grid-area:pf}.row>.pl{grid-area:pl}.row>.ed{grid-column:1/-1}}
+.dis{display:grid;gap:10px;padding:14px 16px}
+.dr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 70px 70px;gap:12px;align-items:center;font-size:15px}
+.dr i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.dr i::before{content:"";display:block;height:100%;width:var(--w);background:var(--g)}
+.dr .num{text-align:right}
+@media(max-width:600px){.dr{grid-template-columns:minmax(0,1fr) 56px 56px}.dr i{grid-column:1/-1;order:3}}
+.empty{padding:28px 16px;color:var(--mute);text-align:center}
+</style>
+  <section class="list" id="list" aria-live="polite"></section>
+</main>
+
+<script>
+/* ===== CONFIGURAÇÃO DO FIREBASE =====
+   Cole aqui o objeto firebaseConfig do seu projeto (Configurações do projeto > Seus apps > Web).
+   Enquanto ficar null, o app funciona só no aparelho, sem login. */
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAoR98aZ0Dz3LA40BkpxSqXtqPQ4M3FYuw",
+  authDomain: "cronograma---prf.firebaseapp.com",
+  projectId: "cronograma---prf",
+  storageBucket: "cronograma---prf.firebasestorage.app",
+  messagingSenderId: "301965112192",
+  appId: "1:301965112192:web:c6f747d3d1025d811c8765"
+};
+</script>
+<script type="application/json" id="data">{"discs":[["Língua Portuguesa","Bloco I","Só questões"],["Raciocínio Lógico-Matemático","Bloco I","Teoria + Questões"],["Informática","Bloco I","Só questões"],["Física","Bloco I","Teoria + Questões"],["Ética e Cidadania","Bloco I","Só questões"],["Geopolítica","Bloco I","Teoria + Questões"],["Inglês","Bloco I","Teoria + Questões"],["Legislação de Trânsito","Bloco II","Teoria + Questões"],["Direito Administrativo","Bloco III","Só questões"],["Direito Constitucional","Bloco III","Só questões"],["Direito Penal","Bloco III","Só questões"],["Direito Processual Penal","Bloco III","Só questões"],["Legislação Especial","Bloco III","Só questões"],["Direitos Humanos","Bloco III","Só questões"],["Discursiva","Discursiva","Redação"]],"rows":[[1,1,7,0,"CTB: disposições preliminares e Anexo I (conceitos e definições)",4],[1,2,1,0,"Base: operações básicas, potenciação e radiciação — parte 1",3],[1,3,3,0,"Cinemática escalar",3],[1,4,0,1,"Compreensão e interpretação de textos de gêneros variados",5],[1,5,5,0,"O Brasil político: nação e território",3],[1,6,6,0,"Estratégias de leitura: skimming, scanning e ideia principal",5],[1,7,9,1,"Poder constituinte: fundamentos, originário e derivado; reforma, revisão, limites e emendas",3],[1,8,8,1,"Organização administrativa: centralização, descentralização, concentração e desconcentração",4],[1,9,2,1,"Internet e intranet: conceitos",3],[1,10,10,1,"Princípios do Direito Penal",3],[1,11,4,1,"Ética e moral",3],[1,12,12,1,"Retenção de documentos (Lei 5.553/1968) e identificação criminal (Lei 12.037/2009)",2],[1,13,11,1,"Ação penal: conceito, características, espécies e condições",3],[1,14,7,0,"CTB: Sistema Nacional de Trânsito e competências (PRF, art. 20)",5],[1,15,1,0,"Base: operações básicas, potenciação e radiciação — parte 2 (problemas)",3],[1,16,3,0,"Movimento retilíneo uniforme e uniformemente variado (MRU e MRUV)",4],[1,17,0,1,"Reconhecimento de tipos e gêneros textuais",4],[1,18,5,0,"Organização do Estado brasileiro",3],[1,19,6,0,"Vocabulário em contexto: cognatos e falsos cognatos",4],[1,20,7,1,"CTB: disposições preliminares e Anexo I (conceitos e definições)",4],[1,21,1,1,"Base: operações básicas, potenciação e radiciação — parte 1",3],[1,22,7,0,"CTB: normas gerais de circulação e conduta — parte 1",5],[1,23,7,1,"CTB: Sistema Nacional de Trânsito e competências (PRF, art. 20)",5],[1,24,7,0,"CTB: classificação das vias e limites de velocidade",5],[1,25,7,1,"CTB: normas gerais de circulação e conduta — parte 1",5],[1,26,14,2,"Acidentes nas rodovias federais: causas e prevenção",4],[2,1,7,0,"CTB: pedestres, condutores não motorizados, cidadão e educação para o trânsito",3],[2,2,1,0,"Equações do 1º e 2º graus",3],[2,3,3,1,"Cinemática escalar",3],[2,4,0,1,"Ortografia oficial",2],[2,5,5,1,"O Brasil político: nação e território",3],[2,6,6,1,"Estratégias de leitura: skimming, scanning e ideia principal",5],[2,7,9,1,"Direitos e deveres individuais e coletivos (art. 5º) — parte 1: vida, liberdade e igualdade",5],[2,8,8,1,"Administração direta e indireta: autarquias, fundações, empresas públicas e sociedades de economia mista",4],[2,9,2,1,"Navegadores, correio eletrônico e busca na web",3],[2,10,10,1,"Aplicação da lei penal no tempo e no espaço",4],[2,11,4,1,"Ética, princípios e valores",3],[2,12,12,1,"ECA (Lei 8.069/1990)",3],[2,13,11,1,"Termo circunstanciado (Lei 9.099/1995) e atos processuais",4],[2,14,7,1,"CTB: classificação das vias e limites de velocidade",5],[2,15,1,1,"Base: operações básicas, potenciação e radiciação — parte 2 (problemas)",3],[2,16,3,0,"Cinemática vetorial e lançamentos",3],[2,17,0,1,"Coesão textual: referenciação, substituição e repetição",4],[2,18,5,0,"Divisão inter-regional do trabalho e da produção",3],[2,19,6,0,"Pronomes e referência textual",3],[2,20,7,0,"CTB: sinalização de trânsito",3],[2,21,1,0,"Sistemas lineares",3],[2,22,7,1,"CTB: pedestres, condutores não motorizados, cidadão e educação para o trânsito",3],[2,23,7,0,"CTB: engenharia de tráfego, fiscalização e policiamento ostensivo",3],[2,24,7,1,"CTB: sinalização de trânsito",3],[2,25,7,0,"CTB: veículos — disposições gerais, segurança e identificação",4],[2,26,14,2,"Álcool e direção: fiscalização e educação",4],[3,1,7,1,"CTB: engenharia de tráfego, fiscalização e policiamento ostensivo",3],[3,2,1,1,"Equações do 1º e 2º graus",3],[3,3,3,1,"Movimento retilíneo uniforme e uniformemente variado (MRU e MRUV)",4],[3,4,0,1,"Coesão textual: conectores e sequenciação",4],[3,5,5,1,"Organização do Estado brasileiro",3],[3,6,6,1,"Vocabulário em contexto: cognatos e falsos cognatos",4],[3,7,9,1,"Direitos e deveres individuais e coletivos (art. 5º) — parte 2: segurança e propriedade",5],[3,8,8,1,"Ato administrativo: conceito, requisitos e atributos",5],[3,9,2,1,"Grupos de discussão, redes sociais e ferramentas colaborativas",3],[3,10,10,1,"Tipicidade: crime doloso e culposo, erro de tipo, consumação e tentativa, crime impossível, punibilidade e extinção",4],[3,11,4,1,"Ética e função pública: integridade",3],[3,12,12,1,"Crimes hediondos (Lei 8.072/1990)",3],[3,13,11,1,"Prova: conceito, objeto, classificação, preservação do local de crime, ônus e provas ilícitas",4],[3,14,7,0,"CTB: circulação internacional, registro e licenciamento",4],[3,15,1,0,"Funções: noção, gráficos, função afim e quadrática",3],[3,16,3,0,"Movimento circular",3],[3,17,0,1,"Classes de palavras",3],[3,18,5,0,"Estrutura urbana brasileira e grandes metrópoles",3],[3,19,6,0,"Tempos verbais",3],[3,20,7,1,"CTB: veículos — disposições gerais, segurança e identificação",4],[3,21,1,1,"Sistemas lineares",3],[3,22,7,0,"CTB: condução de escolares e motofrete",3],[3,23,7,1,"CTB: circulação internacional, registro e licenciamento",4],[3,24,7,0,"CTB: habilitação",5],[3,25,7,1,"CTB: condução de escolares e motofrete",3],[3,26,14,2,"Combate ao tráfico de drogas e armas nas rodovias",4],[4,1,7,0,"CTB: infrações — parte 1 (arts. 161 a 200)",5],[4,2,1,0,"Funções exponencial e logarítmica",2],[4,3,3,1,"Cinemática vetorial e lançamentos",3],[4,4,0,1,"Tempos e modos verbais",3],[4,5,5,1,"Divisão inter-regional do trabalho e da produção",3],[4,6,6,1,"Pronomes e referência textual",3],[4,7,9,1,"Garantias constitucionais (individuais, coletivas, sociais e políticas) e remédios constitucionais",4],[4,8,8,1,"Ato administrativo: classificação e espécies",5],[4,9,2,1,"Sistema operacional Windows",3],[4,10,10,1,"Ilicitude: causas de exclusão e excesso punível",4],[4,11,4,1,"Ética no setor público: moralidade (art. 37 da CF), dever do servidor (Lei 8.112/1990, art. 116, IX) e governança (Decreto 9.203/2017)",4],[4,12,12,1,"Competências da PRF: Decreto 1.655/1995 e art. 47 do Decreto 9.662/2019",5],[4,13,11,1,"Meios de prova (perícia, interrogatório, confissão, testemunhas, reconhecimento, acareação, documentos, indícios) e busca e apreensão",4],[4,14,7,1,"CTB: habilitação",5],[4,15,1,1,"Funções: noção, gráficos, função afim e quadrática",3],[4,16,3,0,"Leis de Newton e aplicações",4],[4,17,5,0,"Distribuição da população e migrações internas",3],[4,18,6,0,"Verbos modais",3],[4,19,8,1,"Agentes públicos: conceito, espécies, cargo, emprego e função; regras constitucionais",3],[4,20,7,0,"CTB: infrações — parte 2 (arts. 201 a 255)",5],[4,21,1,0,"Taxas de variação, razão e proporção, regra de três simples e composta",4],[4,22,7,1,"CTB: infrações — parte 1 (arts. 161 a 200)",5],[4,23,7,0,"CTB: penalidades",5],[4,24,7,1,"CTB: infrações — parte 2 (arts. 201 a 255)",5],[4,25,7,0,"CTB: medidas administrativas",5],[4,26,14,2,"Exploração sexual de crianças nas rodovias",4],[5,1,7,1,"CTB: penalidades",5],[5,2,1,1,"Funções exponencial e logarítmica",2],[5,3,3,1,"Movimento circular",3],[5,4,0,1,"Coordenação e subordinação",4],[5,5,5,1,"Estrutura urbana brasileira e grandes metrópoles",3],[5,6,6,1,"Tempos verbais",3],[5,7,9,1,"Direitos sociais",3],[5,8,8,1,"Lei 8.112/1990: provimento, vacância, direitos e vantagens",4],[5,9,2,1,"Acesso a distância, transferência de arquivos e multimídia",2],[5,10,10,1,"Culpabilidade: imputabilidade, excludentes e erro de proibição",3],[5,11,4,1,"Código de Ética (Decreto 1.171/1994), Sistema de Gestão da Ética (Decreto 6.029/2007) e Código de Conduta da Alta Administração (EM 37/2000)",4],[5,12,12,1,"Juizados Especiais Criminais (Lei 9.099/1995)",3],[5,13,11,1,"Prisão: conceito, formalidades, espécies, mandado e cumprimento",4],[5,14,13,1,"Direitos humanos na Constituição e os tratados internacionais de direitos humanos",3],[5,15,7,0,"CTB: processo administrativo",4],[5,16,1,0,"Porcentagem",4],[5,17,3,0,"Força de atrito",4],[5,18,5,0,"Integração entre indústria, cidade e agropecuária",3],[5,19,12,1,"Tortura (Lei 9.455/1997)",3],[5,20,7,1,"CTB: medidas administrativas",5],[5,21,1,1,"Taxas de variação, razão e proporção, regra de três simples e composta",4],[5,22,7,0,"CTB: crimes de trânsito",5],[5,23,7,1,"CTB: processo administrativo",4],[5,24,7,0,"CTB: disposições finais e Lei 5.970/1973",2],[5,25,7,1,"CTB: crimes de trânsito",5],[5,26,14,2,"Tecnologia e inteligência no policiamento rodoviário",4],[6,1,7,0,"Res. CONTRAN 1.020/2025: habilitação, formação de condutores e condutor estrangeiro",5],[6,2,1,0,"Sequências, PA e PG",3],[6,3,3,1,"Leis de Newton e aplicações",4],[6,4,0,1,"Pontuação",5],[6,5,5,1,"Distribuição da população e migrações internas",3],[6,6,6,0,"Conectivos e marcadores do discurso",4],[6,7,9,1,"Nacionalidade",3],[6,8,8,1,"Lei 8.112/1990: deveres, proibições e regime disciplinar",4],[6,9,2,1,"Transformação digital: IoT, Big Data e Inteligência Artificial",3],[6,10,10,1,"Crimes contra a pessoa",4],[6,11,4,1,"Ética e democracia: exercício da cidadania",3],[6,12,12,1,"Crimes ambientais (Lei 9.605/1998, caps. III e V)",4],[6,13,11,1,"Prisão em flagrante",5],[6,14,13,1,"Declaração Universal dos Direitos Humanos",3],[6,15,7,1,"CTB: disposições finais e Lei 5.970/1973",2],[6,16,1,1,"Porcentagem",4],[6,17,3,0,"Trabalho e potência",3],[6,18,0,1,"Concordância verbal e nominal",4],[6,19,5,0,"Rede de transporte no Brasil: modais e infraestrutura",4],[6,20,7,0,"Res. CONTRAN 723/2018: suspensão do direito de dirigir e cassação da CNH",5],[6,21,1,0,"Princípios de contagem",4],[6,22,7,1,"Res. CONTRAN 1.020/2025: habilitação, formação de condutores e condutor estrangeiro",5],[6,23,7,0,"Res. CONTRAN 1.031/2026: fiscalização de álcool e substâncias psicoativas",5],[6,24,7,1,"Res. CONTRAN 723/2018: suspensão do direito de dirigir e cassação da CNH",5],[6,25,7,0,"Res. CONTRAN 798/2020: fiscalização de velocidade",5],[6,26,14,2,"Transporte de cargas perigosas",4],[7,1,7,1,"Res. CONTRAN 1.031/2026: fiscalização de álcool e substâncias psicoativas",5],[7,2,1,1,"Sequências, PA e PG",3],[7,3,3,1,"Força de atrito",4],[7,4,0,1,"Regência verbal e nominal",3],[7,5,5,1,"Integração entre indústria, cidade e agropecuária",3],[7,6,6,1,"Verbos modais",3],[7,7,9,1,"Cidadania e direitos políticos",3],[7,8,8,1,"Carreira PRF: Leis 9.654/1998, 12.855/2013, 13.712/2018 e Decreto 8.282/2014",4],[7,9,2,1,"Segurança: vírus, worms, phishing e pragas virtuais",4],[7,10,10,1,"Crimes contra o patrimônio",5],[7,11,4,1,"Transparência ativa e acesso à informação (Lei 12.527/2011 e Decreto 7.724/2012)",3],[7,12,12,1,"Estatuto do Desarmamento (Lei 10.826/2003, cap. IV)",5],[7,13,7,0,"Res. CONTRAN 918/2022 e 909/2022: autuação, processo das multas e videomonitoramento",5],[7,14,1,0,"Probabilidade",4],[7,15,3,0,"Energia cinética e potencial; conservação de energia",4],[7,16,5,0,"O Brasil na internacionalização da economia",3],[7,17,6,0,"Voz passiva e discurso indireto",2],[7,18,9,1,"Poder Executivo: forma e sistema de governo, chefia de Estado e de governo, atribuições e responsabilidades do Presidente",3],[7,19,8,1,"Poderes administrativos: hierárquico, disciplinar, regulamentar e de polícia; uso e abuso",5],[7,20,7,1,"Res. CONTRAN 798/2020: fiscalização de velocidade",5],[7,21,1,1,"Princípios de contagem",4],[7,22,7,0,"Res. CONTRAN 985/2022: Manual Brasileiro de Fiscalização de Trânsito (MBFT)",4],[7,23,7,1,"Res. CONTRAN 918/2022 e 909/2022: autuação, processo das multas e videomonitoramento",5],[7,24,7,0,"Res. CONTRAN 911, 912, 916, 968 e 969/2022: veículos antes do registro, equipamentos obrigatórios, modificações, identificação e placas",5],[7,25,7,1,"Res. CONTRAN 985/2022: Manual Brasileiro de Fiscalização de Trânsito (MBFT)",4],[7,26,14,2,"Crimes ambientais e tráfico de animais silvestres",4],[8,1,7,0,"Res. CONTRAN 970, 960 e 938/2022: iluminação e sinalização veicular, vidros e películas, registrador de velocidade e tempo",4],[8,2,1,0,"Estatística e análise de dados: tabelas, gráficos, médias e desvios",4],[8,3,3,1,"Trabalho e potência",3],[8,4,0,1,"Crase",3],[8,5,5,1,"Rede de transporte no Brasil: modais e infraestrutura",4],[8,6,6,1,"Conectivos e marcadores do discurso",4],[8,7,9,1,"Bens e competências da União (arts. 20 a 24)",3],[8,8,8,1,"Licitação: princípios, contratação direta (dispensa e inexigibilidade), modalidades, tipos e procedimento",3],[8,9,2,1,"Aplicativos de segurança: antivírus, firewall, anti-spyware e VPN",4],[8,10,10,1,"Crimes contra a dignidade sexual",3],[8,11,4,1,"Conflito de interesses e nepotismo (Lei 12.813/2013 e Decreto 7.203/2010)",3],[8,12,12,1,"Lei de Drogas (Lei 11.343/2006)",5],[8,13,11,1,"Identificação criminal (Lei 12.037/2009) e diligências investigatórias (CPP, arts. 6º e 13)",3],[8,14,13,1,"Convenção Americana sobre Direitos Humanos (Pacto de San José)",3],[8,15,7,1,"Res. CONTRAN 911, 912, 916, 968 e 969/2022: veículos antes do registro, equipamentos obrigatórios, modificações, identificação e placas",5],[8,16,1,1,"Probabilidade",4],[8,17,3,0,"Quantidade de movimento, impulso e conservação",4],[8,18,5,0,"Geografia e gestão ambiental",3],[8,19,12,1,"Organizações criminosas (Lei 12.850/2013)",3],[8,20,7,0,"Res. CONTRAN 973/2022: sinalização de trânsito (Anexo II do CTB)",3],[8,21,1,0,"Conjuntos e problemas",3],[8,22,7,1,"Res. CONTRAN 970, 960 e 938/2022: iluminação e sinalização veicular, vidros e películas, registrador de velocidade e tempo",4],[8,23,7,0,"Res. CONTRAN 36/1998 (sinalização de advertência) e 110/2000 (calendário de licenciamento)",3],[8,24,7,1,"Res. CONTRAN 973/2022: sinalização de trânsito (Anexo II do CTB)",3],[8,25,7,0,"Res. CONTRAN 1.027/2026: registro digital do veículo (CRV), CLA e transferência",3],[8,26,14,2,"Educação para o trânsito como política pública",4],[9,1,7,1,"Res. CONTRAN 36/1998 (sinalização de advertência) e 110/2000 (calendário de licenciamento)",3],[9,2,1,1,"Estatística e análise de dados: tabelas, gráficos, médias e desvios",4],[9,3,3,1,"Energia cinética e potencial; conservação de energia",4],[9,4,0,1,"Colocação pronominal",3],[9,5,5,1,"O Brasil na internacionalização da economia",3],[9,6,6,0,"Adjetivos (grau), preposições e phrasal verbs",2],[9,7,9,1,"Forças Armadas (art. 142)",3],[9,8,8,1,"Controle da administração: administrativo, judicial e legislativo",3],[9,9,2,1,"Computação em nuvem",3],[9,10,10,1,"Crimes contra a incolumidade pública",4],[9,11,12,1,"Sistema Único de Segurança Pública (Lei 13.675/2018)",3],[9,12,7,0,"Res. CONTRAN 810/2020: veículos danificados ou sinistrados",3],[9,13,1,0,"Figuras planas e espaciais (mapas, plantas, escalas, projeções, planificações e cortes) e métrica (áreas, volumes e estimativas)",3],[9,14,3,0,"Colisões",4],[9,15,0,1,"Reescrita: significação e substituição de palavras, reorganização de orações e períodos, níveis de formalidade",5],[9,16,5,0,"Biomas, domínios morfoclimáticos e ecossistemas",3],[9,17,6,1,"Voz passiva e discurso indireto",2],[9,18,9,1,"Segurança pública (art. 144): organização e atribuições constitucionais da PRF",5],[9,19,8,1,"Responsabilidade civil do Estado",4],[9,20,10,1,"Crimes contra a fé pública",3],[9,21,7,1,"Res. CONTRAN 1.027/2026: registro digital do veículo (CRV), CLA e transferência",3],[9,22,7,0,"Res. CONTRAN 882/2021: pesos e dimensões, combinações de veículos e excesso de peso",4],[9,23,7,1,"Res. CONTRAN 810/2020: veículos danificados ou sinistrados",3],[9,24,7,0,"Res. CONTRAN 955, 946, 945 e 940/2022: carga externa e bicicletas, granel, amarração de carga e capacete",4],[9,25,7,1,"Res. CONTRAN 882/2021: pesos e dimensões, combinações de veículos e excesso de peso",4],[9,26,14,2,"Uso da força e direitos humanos na atividade policial",4],[10,1,7,0,"Res. CONTRAN 508/2014 (passageiros em compartimento de carga) e 735/2018 (transporte de veículos)",3],[10,2,1,1,"Conjuntos e problemas",3],[10,3,3,1,"Quantidade de movimento, impulso e conservação",4],[10,4,0,1,"Correspondência oficial (Manual de Redação da Presidência)",2],[10,5,5,1,"Geografia e gestão ambiental",3],[10,6,6,1,"Adjetivos (grau), preposições e phrasal verbs",2],[10,7,9,1,"Ordem social: base e objetivos, seguridade, meio ambiente, família, criança, adolescente, idoso e índio",2],[10,8,8,1,"Regime jurídico-administrativo: princípios expressos e implícitos",4],[10,9,10,1,"Crimes contra a administração pública",5],[10,10,12,1,"Abuso de autoridade (Lei 13.869/2019)",4],[10,11,7,1,"Res. CONTRAN 955, 946, 945 e 940/2022: carga externa e bicicletas, granel, amarração de carga e capacete",4],[10,12,1,1,"Figuras planas e espaciais (mapas, plantas, escalas, projeções, planificações e cortes) e métrica (áreas, volumes e estimativas)",3],[10,13,3,1,"Colisões",4],[10,14,5,1,"Biomas, domínios morfoclimáticos e ecossistemas",3],[10,15,12,1,"Revisão geral de Legislação Especial (questões mistas)",4],[10,16,7,0,"Res. CONTRAN 525/2015: tempo de direção e descanso do motorista profissional",4],[10,17,7,1,"Res. CONTRAN 508/2014 (passageiros em compartimento de carga) e 735/2018 (transporte de veículos)",3],[10,18,7,0,"Res. CONTRAN 1.004/2023: PNATRANS (metas de redução de mortes no trânsito)",2],[10,19,7,1,"Res. CONTRAN 525/2015: tempo de direção e descanso do motorista profissional",4],[10,20,7,1,"Res. CONTRAN 1.004/2023: PNATRANS (metas de redução de mortes no trânsito)",2],[10,21,14,2,"Integração entre forças de segurança pública",4]],"alias":{"i4pgrne":"ikfar71","it8p0g9":"i1s8iges","it8p0ga":"i16v8mt1","i1xlfpkm":"i1tznwcq","ibumpcy":"i1pei5sz","i1r4cgeu":"iuwsefw","i1inyqaq":"i1xnt12g","i7uvwnc":"i14w2k4a","i2yyfps":"i1mbdycc","i1fpc51o":"ixenoy8","i213i0e":"i1ri0qvk","i1ftaw6p":"i1b8ojhr","iikwv33":"i1b1u16m","i6bat8u":"iz3l78h","i1bettnz":"intc2y9","ia7rsbo":"i1bl1aev","i1o1c51o":"i1x0nuzc","i1nllu16":"ioqs64d","i10w49h1":"i18bkx8a","i13kslvh":"i1mhaqff","ig3x3i6":"ig443fl","i16ku27b":"iuarh8z","i1fiee6":"i99ftv9","i1rxol7i":"i11ozkcs","i1v7kjvw":"iops3jw","i1c3fu0o":"i1dyza7k","i1w1is65":"i1fhsguj","ikpebbo":"i1ehf3d5","i1ct40st":"i16sc5ct"}}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const DISC=D.discs.map(x=>x[0]);const TIPOS=['Teoria','Questões','Redação'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))>>>0;return h.toString(36)};
+const ITEMS=D.rows.map(r=>({w:r[0],k:r[1],d:r[2],t:r[3],a:r[4],s:r[5],id:'i'+hash(r[2]+'|'+r[3]+'|'+r[4])}));
+const AL=D.alias||{};const migrate=o=>{for(const k of Object.keys(o)){const n=AL[k];if(n){if(!o[n])o[n]=o[k];delete o[k]}}return o};
+const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const WEEKS=[...new Set(ITEMS.map(i=>i.w))];
+let S={};// id -> {st:0|1|2, sec, q, ac, dt:'YYYY-MM-DD', rv:0-3, nt}
+const st=id=>S[id]||{};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const fmtD=ds=>ds?ds.split('-').reverse().join('/'):'';
+const RV=[1,7,30];
+const nextRev=id=>{const x=st(id);if(x.st!==2||!x.dt||(x.rv||0)>=3)return null;return addDays(x.dt,RV[x.rv||0])};
+const hm=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m'};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+/* ---------- armazenamento ---------- */
+let col=null;const LS='prf-cron-v1';
+const writing={},queued={};
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function lsLoad(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}}
+async function persist(id){
+  lsSave();
+  if(!col)return;
+  if(writing[id]){queued[id]=true;return}
+  writing[id]=true;
+  try{await col.doc(id).set(Object.assign({},S[id]))}catch(e){setSync('Não foi possível salvar na nuvem; ficou salvo neste aparelho.')}
+  writing[id]=false;
+  if(queued[id]){queued[id]=false;persist(id)}
+}
+const timers={};
+function change(id,patch,now){S[id]=Object.assign({},st(id),patch);clearTimeout(timers[id]);if(now)persist(id);else timers[id]=setTimeout(()=>persist(id),700);}
+function setSync(t){document.getElementById('sync').textContent=t}
+
+
+/* ---------- nuvem (Firebase) ---------- */
+let unsub=null;
+function cloudStart(){
+  const cfg=window.FIREBASE_CONFIG;
+  if(!cfg||!window.firebase){return}
+  let auth,fs;
+  try{firebase.initializeApp(cfg);auth=firebase.auth();fs=firebase.firestore()}catch(e){setSync('Configuração do Firebase inválida');return}
+  const btn=document.getElementById('login');btn.hidden=false;
+  btn.onclick=async()=>{
+    if(auth.currentUser){if(unsub)unsub();unsub=null;col=null;await auth.signOut();return}
+    const pr=new firebase.auth.GoogleAuthProvider();
+    try{await auth.signInWithPopup(pr)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(pr);else setSync('Não foi possível entrar: '+(e.code||'erro'))}
+  };
+  auth.onAuthStateChanged(u=>{
+    if(unsub){unsub();unsub=null}
+    if(!u){col=null;btn.textContent='Entrar com Google';setSync('Salvo neste aparelho · entre para sincronizar');return}
+    btn.textContent='Sair ('+(u.displayName||u.email||'conta').split(' ')[0]+')';
+    col=fs.collection('users').doc(u.uid).collection('itens');
+    setSync('Conectando…');let first=true;
+    unsub=col.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache)setSync('Sincronizado na nuvem');
+      const changed=[];
+      for(const d of snap.docs){if(!BYID[d.id]||writing[d.id])continue;const v=d.data();if(JSON.stringify(v)!==JSON.stringify(S[d.id])){S[d.id]=Object.assign({},v);changed.push(d.id)}}
+      if(first&&!snap.metadata.fromCache){first=false;const have=new Set(snap.docs.map(d=>d.id));for(const id of Object.keys(S))if(BYID[id]&&!have.has(id))persist(id)}
+      lsSave();
+      if(changed.length){renderWeeks();renderKpis();if(view==='sem'&&changed.length<6)changed.forEach(patchRow);else if(!list.contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))renderList()}
+    },err=>setSync('Sem permissão na nuvem: confira as regras do Firestore'));
+  });
+}
+
+/* ---------- visão ---------- */
+let view='sem',week=null,open=null;
+const curWeek=()=>{for(const w of WEEKS){if(ITEMS.some(i=>i.w===w&&st(i.id).st!==2))return w}return WEEKS[WEEKS.length-1]};
+function renderWeeks(){
+  const cw=curWeek();
+  document.getElementById('weeks').innerHTML=WEEKS.map(w=>{const its=ITEMS.filter(i=>i.w===w);const dn=its.filter(i=>st(i.id).st===2).length;
+    return `<button class="wk${w===cw?' cur':''}" data-w="${w}" aria-pressed="${w===week&&view==='sem'}"><b>Cronograma ${w}</b><span>${dn}/${its.length} itens</span><i style="--w:${pct(dn,its.length)}%"></i></button>`}).join('');
+}
+function kpis(its){
+  const dn=its.filter(i=>st(i.id).st===2).length;let sec=0,q=0,a=0;
+  for(const i of its){const x=st(i.id);sec+=x.sec||0;q+=+x.q||0;a+=+x.ac||0}
+  return [[`${dn}/${its.length}`,'itens concluídos'],[pct(dn,its.length)+'%','progresso'],[hm(sec),'tempo estudado'],[q,'questões feitas'],[q?pct(a,q)+'%':'–','desempenho']];
+}
+function renderKpis(){
+  const its=view==='sem'?ITEMS.filter(i=>i.w===week):ITEMS;
+  const k=kpis(its);if(view!=='sem')k[0][1]='itens do edital concluídos';
+  document.getElementById('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('');
+}
+const starHtml=n=>'★'.repeat(n)+'<s>'+'★'.repeat(5-n)+'</s>';
+const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IPL='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const IPA='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+function rowHtml(i,showWeek){
+  const x=st(i.id),q=+x.q||0,a=+x.ac||0,p=q?Math.round(a/q*100):null,on=T.item===i.id;
+  const nr=nextRev(i.id);
+  return `<div class="row${x.st===2?' done':''}${on?' on':''}" data-id="${i.id}">
+  <span class="n">${showWeek?i.w+'.'+i.k:i.k}</span>
+  <button class="chk" data-a="chk" aria-label="Marcar como concluído" aria-pressed="${x.st===2}">${ICK}</button>
+  <span class="disc">${esc(DISC[i.d])}</span>
+  <div class="meta"><span class="pill T${i.t}">${TIPOS[i.t]}</span>
+  <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
+  <span class="tm">${hm(x.sec)}</span>
+  <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
+  <button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${nr&&nr<=today()?' <span class="due">· revisar hoje</span>':''}</button>
+  <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
+  ${open===i.id?edHtml(i):''}</div>`;
+}
+function edHtml(i){
+  const x=st(i.id),nr=nextRev(i.id),rv=x.rv||0;
+  return `<div class="ed">
+  <label>Status<select data-f="st"><option value="0"${!x.st?' selected':''}>A fazer</option><option value="1"${x.st===1?' selected':''}>Em andamento</option><option value="2"${x.st===2?' selected':''}>Concluído</option></select></label>
+  <label>Questões feitas<input data-f="q" type="number" min="0" inputmode="numeric" value="${esc(x.q??'')}"></label>
+  <label>Acertos<input data-f="ac" type="number" min="0" inputmode="numeric" value="${esc(x.ac??'')}"></label>
+  <label>Tempo (h:mm)<input data-f="tm" type="text" inputmode="numeric" placeholder="0:00" value="${x.sec?Math.floor(x.sec/3600)+':'+String(Math.floor(x.sec%3600/60)).padStart(2,'0'):''}"></label>
+  <label>Concluído em<input data-f="dt" type="date" value="${esc(x.dt||'')}"></label>
+  <label>Revisões feitas<select data-f="rv">${['Nenhuma','24h ✓','7 dias ✓','30 dias ✓'].map((t,n)=>`<option value="${n}"${rv===n?' selected':''}>${t}</option>`).join('')}</select></label>
+  <div class="wide">${x.st===2&&x.dt?(nr?`Próxima revisão: <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> (${['24 horas','7 dias','30 dias'][rv]})`:'Todas as revisões feitas ✓'):'As revisões (24h, 7 e 30 dias) começam a contar quando você conclui o assunto.'}
+  <button data-a="add15">+15 min</button><button data-a="add30">+30 min</button></div>
+  <textarea data-f="nt" placeholder="Anotações: dúvidas, artigos para revisar, onde errou…">${esc(x.nt||'')}</textarea></div>`;
+}
+function renderList(){
+  const L=document.getElementById('list');
+  if(view==='sem'){
+    const its=ITEMS.filter(i=>i.w===week);
+    L.innerHTML=`<div class="lh">Cronograma ${week}<span>Siga a ordem. Terminou antes? Já pode começar o próximo.</span></div>`+its.map(i=>rowHtml(i,false)).join('');
+  }else if(view==='rev'){
+    const t=today();const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t}).sort((a,b)=>nextRev(a.id)<nextRev(b.id)?-1:1);
+    L.innerHTML=`<div class="lh">Revisões para hoje<span>Abra o assunto, revise e marque a etapa em "Revisões feitas".</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão vencida. Elas aparecem aqui 1, 7 e 30 dias depois que você conclui um assunto.</div>');
+  }else{
+    L.innerHTML=`<div class="lh">Progresso por matéria<span>Itens concluídos · tempo</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di);const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
+      return `<div class="dr"><span>${esc(n)}</span><i style="--w:${pct(dn,its.length)}%"></i><span class="num">${dn}/${its.length}</span><span class="num">${hm(sec)}</span></div>`}).join('')+'</div>';
+  }
+  const n=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length;
+  const e=document.getElementById('revN');e.hidden=!n;e.textContent=n;
+}
+function render(){renderWeeks();renderKpis();renderList();for(const [k,v] of [['tSem','sem'],['tRev','rev'],['tDis','dis']])document.getElementById(k).setAttribute('aria-pressed',view===v)}
+function patchRow(id){const el=document.querySelector(`.row[data-id="${id}"]`);if(!el||el.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;el.outerHTML=rowHtml(BYID[id],view!=='sem');}
+
+/* ---------- eventos da lista ---------- */
+const list=document.getElementById('list');
+list.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.row').dataset.id;const x=st(id);
+  if(b.dataset.a==='chk'){if(x.st===2)change(id,{st:1},true);else change(id,{st:2,dt:x.dt||today()},true);render();}
+  else if(b.dataset.a==='open'){open=open===id?null:id;renderList();}
+  else if(b.dataset.a==='play'){if(T.item===id&&T.run)pause();else start(id);}
+  else if(b.dataset.a==='add15'||b.dataset.a==='add30'){change(id,{sec:(x.sec||0)+(b.dataset.a==='add15'?900:1800)},true);renderKpis();const r=document.querySelector(`.row[data-id="${id}"] .tm`);if(r)r.textContent=hm(st(id).sec);const f=document.querySelector(`.row[data-id="${id}"] [data-f=tm]`);if(f){const s=st(id).sec;f.value=Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}}
+});
+list.addEventListener('change',e=>{
+  const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.row').dataset.id;const v=e.target.value;
+  if(f==='st'){const n=+v;change(id,n===2?{st:2,dt:st(id).dt||today()}:{st:n},true)}
+  else if(f==='rv')change(id,{rv:+v},true);
+  else if(f==='dt')change(id,{dt:v},true);
+  else if(f==='tm'){const m=v.trim().match(/^(\d+)(?::(\d{1,2}))?$/);if(m)change(id,{sec:(+m[1])*3600+(+(m[2]||0))*60},true)}
+  else return;
+  open=id;render();
+});
+list.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.row').dataset.id;
+  if(f==='q'||f==='ac'){change(id,{[f]:e.target.value===''?'':Math.max(0,+e.target.value)});renderKpis();const x=st(id),q=+x.q||0,a=+x.ac||0,el=e.target.closest('.row').querySelector('.pf');if(el){const p=q?Math.round(a/q*100):null;el.textContent=p===null?'–':p+'%';el.className='pf '+(p===null?'':p<70?'lo':p>=80?'hi':'')}}
+  else if(f==='nt')change(id,{nt:e.target.value});
+});
+document.getElementById('weeks').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;week=+b.dataset.w;view='sem';open=null;render()});
+document.getElementById('tSem').onclick=()=>{view='sem';open=null;render()};
+document.getElementById('tRev').onclick=()=>{view='rev';open=null;render()};
+document.getElementById('tDis').onclick=()=>{view='dis';open=null;render()};
+
+/* ---------- cronômetro e pomodoro ---------- */
+const T={mode:'cron',run:false,item:null,t0:0,acc:0,fl:0,pomo:'foco',left:25*60,cycles:0};
+const TL='prf-timer-v1';
+function tSave(){try{localStorage.setItem(TL,JSON.stringify(T))}catch(e){}}
+function elapsed(){return T.acc+(T.run?(Date.now()-T.t0)/1000:0)}
+function flush(){// leva o tempo de foco para o assunto
+  const add=Math.floor(elapsed()-T.fl);if(add<=0)return;T.fl+=add;
+  if(!T.item||(T.mode==='pomo'&&T.pomo!=='foco'))return;
+  change(T.item,{sec:(st(T.item).sec||0)+add,st:Math.max(st(T.item).st||0,1)},true);
+  renderKpis();const r=document.querySelector(`.row[data-id="${T.item}"] .tm`);if(r)r.textContent=hm(st(T.item).sec);
+}
+let ctx=null;function beep(){try{ctx=ctx||new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.6)}catch(e){}}
+function start(id){
+  if(id&&id!==T.item){if(T.run)flush();T.item=id;}
+  if(!T.item){const first=ITEMS.find(i=>i.w===week&&st(i.id).st!==2);if(first)T.item=first.id}
+  if(!T.run){T.run=true;T.t0=Date.now()}
+  if(T.item&&!st(T.item).st)change(T.item,{st:1},true);
+  try{ctx=ctx||new AudioContext()}catch(e){}
+  tSave();renderList();drawClock();
+}
+function pause(){if(!T.run)return;T.acc=elapsed();T.run=false;flush();tSave();renderList();drawClock()}
+function reset(){if(T.run){T.acc=elapsed();T.run=false}flush();T.acc=0;T.fl=0;T.pomo='foco';T.left=25*60;tSave();renderList();drawClock()}
+function drawClock(){
+  let s,lbl;
+  if(T.mode==='cron'){s=elapsed();lbl='Cronômetro'}
+  else{const e=elapsed();s=Math.max(0,T.left-e);lbl=(T.pomo==='foco'?'Foco':'Pausa')+' · ciclo '+(T.cycles+1);
+    if(T.run&&s<=0){beep();flush();T.acc=0;T.fl=0;T.t0=Date.now();if(T.pomo==='foco'){T.cycles++;T.pomo='pausa';T.left=(T.cycles%4===0?15:5)*60}else{T.pomo='foco';T.left=25*60}tSave();s=T.left}}
+  s=Math.round(s);const t=String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  document.getElementById('clock').firstChild.textContent=t;document.getElementById('clockLbl').textContent=lbl;
+  const p=document.getElementById('play');p.innerHTML=T.run?IPA:IPL;p.setAttribute('aria-label',T.run?'Pausar':'Iniciar');
+  const it=T.item&&BYID[T.item];
+  document.getElementById('now').innerHTML=it?`<b>${esc(DISC[it.d])} · ${TIPOS[it.t]}</b>${esc(it.a)}`:'<b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.';
+}
+document.getElementById('play').onclick=()=>T.run?pause():start();
+document.getElementById('reset').onclick=reset;
+function setMode(m){if(T.mode===m)return;if(T.run)pause();flush();T.mode=m;T.acc=0;T.fl=0;T.pomo='foco';T.left=25*60;T.cycles=0;document.getElementById('mCron').setAttribute('aria-pressed',m==='cron');document.getElementById('mPomo').setAttribute('aria-pressed',m==='pomo');tSave();drawClock()}
+document.getElementById('mCron').onclick=()=>setMode('cron');
+document.getElementById('mPomo').onclick=()=>setMode('pomo');
+setInterval(()=>{drawClock();if(T.run&&elapsed()-T.fl>=60&&(T.mode==='cron'||T.pomo==='foco'))flush()},1000);
+window.addEventListener('pagehide',()=>{if(T.run){flush();tSave()}});
+
+/* ---------- início ---------- */
+S=migrate(lsLoad());lsSave();
+try{const t=JSON.parse(localStorage.getItem(TL)||'null');if(t)Object.assign(T,t)}catch(e){}
+if(T.mode==='pomo'){document.getElementById('mCron').setAttribute('aria-pressed','false');document.getElementById('mPomo').setAttribute('aria-pressed','true')}
+week=curWeek();render();drawClock();
+if(window.FIREBASE_CONFIG){const L=['app','auth','firestore'];let n=0;const go=()=>{if(++n===L.length)cloudStart()};for(const m of L){const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js';s.async=false;s.onload=go;s.onerror=()=>setSync('Sem internet: salvando neste aparelho');document.head.appendChild(s)}}
+document.getElementById('exp').onclick=()=>{if(T.run)flush();const blob=new Blob([JSON.stringify({app:'cronograma-prf',v:1,data:S},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-cronograma-prf-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);setSync('Backup salvo')};
+document.getElementById('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j&&j.data;if(!d||typeof d!=='object')throw 0;const n={};migrate(d);for(const k of Object.keys(d))if(BYID[k]&&d[k]&&typeof d[k]==='object')n[k]=d[k];S=n;lsSave();week=curWeek();open=null;render();setSync('Backup restaurado ('+Object.keys(n).length+' itens)')}catch(err){setSync('Arquivo de backup inválido')}e.target.value=''};
+setSync('Salvo neste aparelho');
+}
+</script>
+</body>
+</html>
