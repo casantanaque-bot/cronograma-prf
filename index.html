@@ -49,6 +49,27 @@ button{cursor:pointer}
 .sync{font-size:12px;color:var(--mute)}
 .bk{border:1px solid var(--line);background:none;border-radius:8px;padding:6px 10px;min-height:36px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
 </style>
+
+<style>
+.gate{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:20px}
+.gate::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,var(--y) 0 28px,transparent 28px 48px)}
+.card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px 26px;text-align:center}
+.card h1{font:700 40px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.card p{color:var(--mute);margin:0 0 22px}
+.gbtn{width:100%;min-height:52px;border-radius:12px;border:0;background:var(--y);color:#111;font-weight:700;font-size:17px;display:flex;gap:10px;align-items:center;justify-content:center}
+.gbtn svg{width:22px;height:22px}
+.gerr{color:var(--r);font-size:14px;margin-top:14px;min-height:1em}
+.glocal{margin-top:18px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
+</style>
+<div class="gate" id="gate">
+  <div class="card">
+    <h1>Cronograma PRF</h1>
+    <p id="gmsg">Carregando…</p>
+    <button class="gbtn" id="gbtn" hidden><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.8l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.2 30 2 24 2 15.4 2 7.9 6.9 4.3 14.2l7.3 5.7c1.7-5.2 6.6-9.1 12.4-9.1z"/></svg>Entrar com Google</button>
+    <div class="gerr" id="gerr"></div>
+    <button class="glocal" id="glocal" hidden>Continuar sem login (salva só neste aparelho)</button>
+  </div>
+</div>
 <header class="top">
   <div class="wrap bar">
     <div class="seg" role="group" aria-label="Modo">
@@ -201,32 +222,42 @@ function setSync(t){document.getElementById('sync').textContent=t}
 let unsub=null;
 function cloudStart(){
   const cfg=window.FIREBASE_CONFIG;
-  if(!cfg||!window.firebase){return}
+  if(!cfg||!window.firebase){gateOff();return}
   let auth,fs;
-  try{firebase.initializeApp(cfg);auth=firebase.auth();fs=firebase.firestore()}catch(e){setSync('Configuração do Firebase inválida');return}
+  try{firebase.initializeApp(cfg);auth=firebase.auth();fs=firebase.firestore()}catch(e){gateErr('Configuração do Firebase inválida.');gateLocal();return}
   const btn=document.getElementById('login');btn.hidden=false;
-  btn.onclick=async()=>{
-    if(auth.currentUser){if(unsub)unsub();unsub=null;col=null;await auth.signOut();return}
-    const pr=new firebase.auth.GoogleAuthProvider();
-    try{await auth.signInWithPopup(pr)}catch(e){if(e&&/popup|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(pr);else setSync('Não foi possível entrar: '+(e.code||'erro'))}
+  const ERR={'auth/unauthorized-domain':'Este endereço ainda não foi liberado no Firebase (Authentication > Configurações > Domínios autorizados).','auth/popup-closed-by-user':'A janela de login foi fechada. Tente de novo.','auth/network-request-failed':'Sem internet. Tente de novo.'};
+  const login=async()=>{
+    gateErr('');const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
+    try{await auth.signInWithPopup(pr)}catch(e){const c=e&&e.code||'';if(/popup-blocked|operation-not-supported|cancelled-popup/.test(c))auth.signInWithRedirect(pr);else gateErr(ERR[c]||('Não foi possível entrar ('+c+').'))}
   };
+  document.getElementById('gbtn').onclick=login;
+  btn.onclick=async()=>{if(auth.currentUser){if(T.run)pause();if(unsub)unsub();unsub=null;col=null;await auth.signOut()}else login()};
+  auth.getRedirectResult().catch(e=>gateErr(ERR[e.code]||('Não foi possível entrar ('+(e.code||'erro')+').')));
   auth.onAuthStateChanged(u=>{
     if(unsub){unsub();unsub=null}
-    if(!u){col=null;btn.textContent='Entrar com Google';setSync('Salvo neste aparelho · entre para sincronizar');return}
+    if(!u){col=null;btn.textContent='Entrar com Google';setSync('Salvo neste aparelho');if(!localMode)gateShow();return}
+    localMode=false;gateOff();
     btn.textContent='Sair ('+(u.displayName||u.email||'conta').split(' ')[0]+')';
     col=fs.collection('users').doc(u.uid).collection('itens');
     setSync('Conectando…');let first=true;
-    unsub=col.onSnapshot(snap=>{
-      if(!snap.metadata.fromCache)setSync('Sincronizado na nuvem');
+    unsub=col.onSnapshot({includeMetadataChanges:true},snap=>{
+      if(!snap.metadata.fromCache)setSync('Sincronizado na nuvem ✓');
       const changed=[];
       for(const d of snap.docs){if(!BYID[d.id]||writing[d.id])continue;const v=d.data();if(JSON.stringify(v)!==JSON.stringify(S[d.id])){S[d.id]=Object.assign({},v);changed.push(d.id)}}
-      if(first&&!snap.metadata.fromCache){first=false;const have=new Set(snap.docs.map(d=>d.id));for(const id of Object.keys(S))if(BYID[id]&&!have.has(id))persist(id)}
+      if(first&&!snap.metadata.fromCache){first=false;const have=new Set(snap.docs.map(d=>d.id));for(const id of Object.keys(S))if(BYID[id]&&!have.has(id))persist(id);week=curWeek();render()}
       lsSave();
       if(changed.length){renderWeeks();renderKpis();if(view==='sem'&&changed.length<6)changed.forEach(patchRow);else if(!list.contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))renderList()}
     },err=>setSync('Sem permissão na nuvem: confira as regras do Firestore'));
   });
 }
-
+let localMode=false;
+const $g=id=>document.getElementById(id);
+function gateOff(){$g('gate').hidden=true}
+function gateShow(){$g('gate').hidden=false;$g('gmsg').textContent='Entre com a sua conta Google para ver seu progresso em qualquer aparelho.';$g('gbtn').hidden=false;$g('glocal').hidden=false}
+function gateErr(m){$g('gerr').textContent=m}
+function gateLocal(){$g('glocal').hidden=false}
+$g('glocal').onclick=()=>{localMode=true;gateOff()};
 /* ---------- visão ---------- */
 let view='sem',week=null,open=null;
 const curWeek=()=>{for(const w of WEEKS){if(ITEMS.some(i=>i.w===w&&st(i.id).st!==2))return w}return WEEKS[WEEKS.length-1]};
@@ -368,7 +399,8 @@ S=migrate(lsLoad());lsSave();
 try{const t=JSON.parse(localStorage.getItem(TL)||'null');if(t)Object.assign(T,t)}catch(e){}
 if(T.mode==='pomo'){document.getElementById('mCron').setAttribute('aria-pressed','false');document.getElementById('mPomo').setAttribute('aria-pressed','true')}
 week=curWeek();render();drawClock();
-if(window.FIREBASE_CONFIG){const L=['app','auth','firestore'];let n=0;const go=()=>{if(++n===L.length)cloudStart()};for(const m of L){const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js';s.async=false;s.onload=go;s.onerror=()=>setSync('Sem internet: salvando neste aparelho');document.head.appendChild(s)}}
+if(!window.FIREBASE_CONFIG)gateOff();
+if(window.FIREBASE_CONFIG){const L=['app','auth','firestore'];let n=0;const go=()=>{if(++n===L.length)cloudStart()};for(const m of L){const s=document.createElement('script');s.src='https://www.gstatic.com/firebasejs/10.12.2/firebase-'+m+'-compat.js';s.async=false;s.onload=go;s.onerror=()=>{setSync('Sem internet: salvando neste aparelho');gateErr('Sem conexão com o servidor de login.');gateLocal()};document.head.appendChild(s)}}
 document.getElementById('exp').onclick=()=>{if(T.run)flush();const blob=new Blob([JSON.stringify({app:'cronograma-prf',v:1,data:S},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-cronograma-prf-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);setSync('Backup salvo')};
 document.getElementById('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());const d=j&&j.data;if(!d||typeof d!=='object')throw 0;const n={};migrate(d);for(const k of Object.keys(d))if(BYID[k]&&d[k]&&typeof d[k]==='object')n[k]=d[k];S=n;lsSave();week=curWeek();open=null;render();setSync('Backup restaurado ('+Object.keys(n).length+' itens)')}catch(err){setSync('Arquivo de backup inválido')}e.target.value=''};
 setSync('Salvo neste aparelho');
