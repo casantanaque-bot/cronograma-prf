@@ -134,6 +134,7 @@ button{cursor:pointer}
 .rvb ol{margin:0;padding-left:20px;font-size:14px;color:var(--mute)}
 .stg{display:inline-block;font:700 12px Barlow,sans-serif;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--yfill);color:var(--ink)}
 .rmsg{font-weight:600}.rmsg.up{color:var(--g)}.rmsg.eq{color:var(--o)}.rmsg.dn{color:var(--r)}
+.tl{grid-column:1/-1;display:grid;gap:4px;font-size:13px;color:var(--mute)}.tf{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.tf label{width:96px}.tf button{border:1px solid var(--line);background:none;border-radius:8px;padding:8px 12px;min-height:44px;color:var(--ink)}
 .note{grid-column:1/-1;font-size:14px;color:var(--mute);background:var(--gfill);border-radius:8px;padding:10px 12px}
 .tit{background:none;border:0;text-align:left;padding:6px 0;font-weight:500;line-height:1.3}
 .tit:hover{text-decoration:underline;text-decoration-color:var(--y)}
@@ -161,7 +162,7 @@ button{cursor:pointer}
  .row>.meta{grid-area:meta;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
  .row>.ed{grid-column:1/-1}
 }
-@media(min-width:861px){.row{grid-template-columns:38px 44px minmax(120px,190px) 96px minmax(0,1fr) 84px 76px 56px 44px;grid-template-areas:'n chk disc tipo tit rel tm pf pl'}.row>.meta{display:contents}.row>.n{grid-area:n}.row>.chk{grid-area:chk}.row>.disc{grid-area:disc}.meta>.pill{grid-area:tipo}.row>.tit{grid-area:tit}.meta>.stars{grid-area:rel}.meta>.tm{grid-area:tm}.meta>.pf{grid-area:pf}.row>.pl{grid-area:pl}.row>.ed{grid-column:1/-1}}
+@media(min-width:861px){.row{grid-template-columns:38px 44px minmax(120px,190px) 96px minmax(0,1fr) 84px 82px 56px 44px;grid-template-areas:'n chk disc tipo tit rel tm pf pl'}.row>.meta{display:contents}.row>.n{grid-area:n}.row>.chk{grid-area:chk}.row>.disc{grid-area:disc}.meta>.pill{grid-area:tipo}.row>.tit{grid-area:tit}.meta>.stars{grid-area:rel}.meta>.tm{grid-area:tm}.meta>.pf{grid-area:pf}.row>.pl{grid-area:pl}.row>.ed{grid-column:1/-1}}
 .dis{display:grid;gap:10px;padding:14px 16px}
 .dr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px 70px 80px;gap:12px;align-items:center;font-size:15px}
 .dr i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
@@ -208,7 +209,7 @@ const RV=[7,14,30,60],RMIN=[20,20,25,30],OLDB=[0,1,7,30];
 const rbase=x=>x.ld||(x.rv&&!x.rh?addDays(x.dt,OLDB[Math.min(x.rv,3)]):x.dt);
 const nextRev=id=>{if(BYID[id]&&BYID[id].sim)return null;const x=st(id);if(x.st!==2||!x.dt||(x.rv||0)>=4)return null;return addDays(rbase(x),RV[x.rv||0])};
 const rmsg={};
-const hm=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m'};
+const hm=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 
 /* ---------- armazenamento ---------- */
@@ -308,15 +309,15 @@ function rowHtml(i,showWeek){
   ${open===i.id?edHtml(i):''}</div>`;
 }
 function edHtml(i){
-  const x=st(i.id),nr=nextRev(i.id),rv=x.rv||0;
+  const x=st(i.id),s=Math.round(x.sec||0);
+  if(view==='rev')return `<div class="ed">${revBlock(i)}</div>`;
   return `<div class="ed">
   <label>Status<select data-f="st"><option value="0"${!x.st?' selected':''}>A fazer</option><option value="1"${x.st===1?' selected':''}>Em andamento</option><option value="2"${x.st===2?' selected':''}>Concluído</option></select></label>
   <label>Questões feitas<input data-f="q" type="number" min="0" inputmode="numeric" value="${esc(x.q??'')}"></label>
   <label>Acertos<input data-f="ac" type="number" min="0" inputmode="numeric" value="${esc(x.ac??'')}"></label>
-  <label>Tempo (h:mm)<input data-f="tm" type="text" inputmode="numeric" placeholder="0:00" value="${x.sec?Math.floor(x.sec/3600)+':'+String(Math.floor(x.sec%3600/60)).padStart(2,'0'):''}"></label>
   <label>Concluído em<input data-f="dt" type="date" value="${esc(x.dt||'')}"></label>
-  <div class="wide">${i.sim?'':''}<button data-a="add15">+15 min</button><button data-a="add30">+30 min</button></div>
-  ${i.sim?'<div class="note">Simulado de fechamento: faça de 60 a 120 itens certo/errado (estilo Cebraspe), cronometrado, misturando todas as matérias. Anote questões e acertos acima para acompanhar sua evolução.</div>':revBlock(i)}
+  <div class="tl"><span>Tempo líquido estudado</span><div class="tf"><label>Horas<input data-t="h" type="number" min="0" inputmode="numeric" value="${Math.floor(s/3600)}"></label><label>Minutos<input data-t="m" type="number" min="0" max="59" inputmode="numeric" value="${Math.floor(s%3600/60)}"></label><label>Segundos<input data-t="s" type="number" min="0" max="59" inputmode="numeric" value="${s%60}"></label><button data-a="add15">+15 min</button><button data-a="add30">+30 min</button></div></div>
+  ${i.sim?'<div class="note">Simulado de fechamento: faça de 60 a 120 itens certo/errado (estilo Cebraspe), cronometrado, misturando todas as matérias. Anote questões e acertos acima para acompanhar sua evolução.</div>':''}
   <textarea data-f="nt" placeholder="Anotações: dúvidas, artigos para revisar, onde errou…">${esc(x.nt||'')}</textarea></div>`;
 }
 function revBlock(i){
@@ -350,6 +351,7 @@ function renderList(){
 function render(){renderWeeks();renderKpis();renderList();for(const [k,v] of [['tSem','sem'],['tRev','rev'],['tDis','dis']])document.getElementById(k).setAttribute('aria-pressed',view===v)}
 function patchRow(id){const el=document.querySelector(`.row[data-id="${id}"]`);if(!el||el.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;el.outerHTML=rowHtml(BYID[id],view!=='sem');}
 
+function setTF(id){const r=document.querySelector(`.row[data-id="${id}"]`);if(!r)return;const s=Math.round(st(id).sec||0);const f=k=>r.querySelector(`[data-t=${k}]`);if(f('h')){f('h').value=Math.floor(s/3600);f('m').value=Math.floor(s%3600/60);f('s').value=s%60}}
 /* ---------- eventos da lista ---------- */
 const list=document.getElementById('list');
 list.addEventListener('click',e=>{
@@ -364,9 +366,10 @@ list.addEventListener('click',e=>{
     change(id,{rv:nv,ld:today(),rh:[...(x.rh||[]),{d:today(),q,a,e:rv}]},true);rmsg[id]=msg;open=id;render();}
   else if(b.dataset.a==='open'){open=open===id?null:id;renderList();}
   else if(b.dataset.a==='play'){if(T.item===id&&T.run)pause();else start(id);}
-  else if(b.dataset.a==='add15'||b.dataset.a==='add30'){change(id,{sec:(x.sec||0)+(b.dataset.a==='add15'?900:1800)},true);renderKpis();const r=document.querySelector(`.row[data-id="${id}"] .tm`);if(r)r.textContent=hm(st(id).sec);const f=document.querySelector(`.row[data-id="${id}"] [data-f=tm]`);if(f){const s=st(id).sec;f.value=Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}}
+  else if(b.dataset.a==='add15'||b.dataset.a==='add30'){change(id,{sec:(x.sec||0)+(b.dataset.a==='add15'?900:1800)},true);renderKpis();const r=document.querySelector(`.row[data-id="${id}"] .tm`);if(r)r.textContent=hm(st(id).sec);setTF(id)}
 });
 list.addEventListener('change',e=>{
+  if(e.target.dataset.t){const r=e.target.closest('.row'),id=r.dataset.id;const v=k=>Math.max(0,Math.floor(+r.querySelector(`[data-t=${k}]`).value||0));const sec=v('h')*3600+Math.min(59,v('m'))*60+Math.min(59,v('s'));change(id,{sec},true);renderKpis();const tm=r.querySelector('.tm');if(tm)tm.textContent=hm(sec);setTF(id);return}
   const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.row').dataset.id;const v=e.target.value;
   if(f==='st'){const n=+v;change(id,n===2?{st:2,dt:st(id).dt||today()}:{st:n},true)}
   else if(f==='rv')change(id,{rv:+v},true);
@@ -393,7 +396,7 @@ function flush(){// leva o tempo de foco para o assunto
   const add=Math.floor(elapsed()-T.fl);if(add<=0)return;T.fl+=add;
   if(!T.item||(T.mode==='pomo'&&T.pomo!=='foco'))return;
   change(T.item,{sec:(st(T.item).sec||0)+add,st:Math.max(st(T.item).st||0,1)},true);
-  renderKpis();const r=document.querySelector(`.row[data-id="${T.item}"] .tm`);if(r)r.textContent=hm(st(T.item).sec);
+  renderKpis();const r=document.querySelector(`.row[data-id="${T.item}"] .tm`);if(r)r.textContent=hm(st(T.item).sec);setTF(T.item);
 }
 let ctx=null;function beep(){try{ctx=ctx||new AudioContext();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.6)}catch(e){}}
 function start(id){
