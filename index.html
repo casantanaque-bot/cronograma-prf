@@ -126,7 +126,15 @@ button{cursor:pointer}
 .n{font:600 15px "Barlow Condensed",sans-serif;border:1px solid var(--line);border-radius:6px;text-align:center;padding:2px 0}
 .disc{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 10px;justify-self:start;white-space:nowrap}
-.T0{background:var(--bfill);color:var(--b)}.T1{background:var(--ofill);color:var(--o)}.T2{background:var(--pfill);color:var(--p)}
+.T0{background:var(--bfill);color:var(--b)}.T1{background:var(--ofill);color:var(--o)}.T2{background:var(--pfill);color:var(--p)}.T3{background:var(--gfill);color:var(--g)}
+.rvb{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:10px}
+.rvb .rf{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.rvb .rf label{width:120px}
+.rvb .go{border:0;background:var(--y);color:#111;font-weight:700;border-radius:8px;padding:10px 16px;min-height:44px}
+.rvb ol{margin:0;padding-left:20px;font-size:14px;color:var(--mute)}
+.stg{display:inline-block;font:700 12px Barlow,sans-serif;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--yfill);color:var(--ink)}
+.rmsg{font-weight:600}.rmsg.up{color:var(--g)}.rmsg.eq{color:var(--o)}.rmsg.dn{color:var(--r)}
+.note{grid-column:1/-1;font-size:14px;color:var(--mute);background:var(--gfill);border-radius:8px;padding:10px 12px}
 .tit{background:none;border:0;text-align:left;padding:6px 0;font-weight:500;line-height:1.3}
 .tit:hover{text-decoration:underline;text-decoration-color:var(--y)}
 .row.done .tit{color:var(--mute)}
@@ -155,11 +163,11 @@ button{cursor:pointer}
 }
 @media(min-width:861px){.row{grid-template-columns:38px 44px minmax(120px,190px) 96px minmax(0,1fr) 84px 76px 56px 44px;grid-template-areas:'n chk disc tipo tit rel tm pf pl'}.row>.meta{display:contents}.row>.n{grid-area:n}.row>.chk{grid-area:chk}.row>.disc{grid-area:disc}.meta>.pill{grid-area:tipo}.row>.tit{grid-area:tit}.meta>.stars{grid-area:rel}.meta>.tm{grid-area:tm}.meta>.pf{grid-area:pf}.row>.pl{grid-area:pl}.row>.ed{grid-column:1/-1}}
 .dis{display:grid;gap:10px;padding:14px 16px}
-.dr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 70px 70px;gap:12px;align-items:center;font-size:15px}
+.dr{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 64px 70px 80px;gap:12px;align-items:center;font-size:15px}
 .dr i{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
 .dr i::before{content:"";display:block;height:100%;width:var(--w);background:var(--g)}
 .dr .num{text-align:right}
-@media(max-width:600px){.dr{grid-template-columns:minmax(0,1fr) 56px 56px}.dr i{grid-column:1/-1;order:3}}
+@media(max-width:600px){.dr{grid-template-columns:minmax(0,1fr) 50px 60px 56px}.dr i{grid-column:1/-1;order:3}}
 .empty{padding:28px 16px;color:var(--mute);text-align:center}
 </style>
   <section class="list" id="list" aria-live="polite"></section>
@@ -186,6 +194,8 @@ const DISC=D.discs.map(x=>x[0]);const TIPOS=['Teoria','Questões','Redação'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.codePointAt(0))>>>0;return h.toString(36)};
 const ITEMS=D.rows.map(r=>({w:r[0],k:r[1],d:r[2],t:r[3],a:r[4],s:r[5],id:'i'+hash(r[2]+'|'+r[3]+'|'+r[4])}));
+TIPOS.push('Simulado');const SIMD=DISC.length;DISC.push('Simulado');
+for(const w of [...new Set(ITEMS.map(i=>i.w))]){const k=Math.max(...ITEMS.filter(i=>i.w===w).map(i=>i.k))+1;ITEMS.push({w,k,d:SIMD,t:3,a:'Simulado do cronograma '+w+': questões de todas as matérias estudadas até aqui',s:5,id:'sim'+w,sim:true})}
 const AL=D.alias||{};const migrate=o=>{for(const k of Object.keys(o)){const n=AL[k];if(n){if(!o[n])o[n]=o[k];delete o[k]}}return o};
 const BYID=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 const WEEKS=[...new Set(ITEMS.map(i=>i.w))];
@@ -194,8 +204,10 @@ const st=id=>S[id]||{};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const addDays=(ds,n)=>{const [y,m,d]=ds.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmtD=ds=>ds?ds.split('-').reverse().join('/'):'';
-const RV=[1,7,30];
-const nextRev=id=>{const x=st(id);if(x.st!==2||!x.dt||(x.rv||0)>=3)return null;return addDays(x.dt,RV[x.rv||0])};
+const RV=[7,14,30,60],RMIN=[20,20,25,30],OLDB=[0,1,7,30];
+const rbase=x=>x.ld||(x.rv&&!x.rh?addDays(x.dt,OLDB[Math.min(x.rv,3)]):x.dt);
+const nextRev=id=>{if(BYID[id]&&BYID[id].sim)return null;const x=st(id);if(x.st!==2||!x.dt||(x.rv||0)>=4)return null;return addDays(rbase(x),RV[x.rv||0])};
+const rmsg={};
 const hm=sec=>{sec=Math.round(sec||0);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 
@@ -291,7 +303,7 @@ function rowHtml(i,showWeek){
   <span class="stars" aria-label="Relevância ${i.s} de 5">${starHtml(i.s)}</span>
   <span class="tm">${hm(x.sec)}</span>
   <span class="pf ${p===null?'':p<70?'lo':p>=80?'hi':''}">${p===null?'–':p+'%'}</span></div>
-  <button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${nr&&nr<=today()?' <span class="due">· revisar hoje</span>':''}</button>
+  <button class="tit" data-a="open" aria-expanded="${open===i.id}">${esc(i.a)}${nr?'<span class="stg">R'+((x.rv||0)+1)+'</span>':''}${nr&&nr<=today()?' <span class="due">· revisar '+(nr<today()?'(atrasada)':'hoje')+'</span>':''}</button>
   <button class="pl" data-a="play" aria-label="${on&&T.run?'Pausar':'Contar tempo neste assunto'}">${on&&T.run?IPA:IPL}</button>
   ${open===i.id?edHtml(i):''}</div>`;
 }
@@ -303,10 +315,21 @@ function edHtml(i){
   <label>Acertos<input data-f="ac" type="number" min="0" inputmode="numeric" value="${esc(x.ac??'')}"></label>
   <label>Tempo (h:mm)<input data-f="tm" type="text" inputmode="numeric" placeholder="0:00" value="${x.sec?Math.floor(x.sec/3600)+':'+String(Math.floor(x.sec%3600/60)).padStart(2,'0'):''}"></label>
   <label>Concluído em<input data-f="dt" type="date" value="${esc(x.dt||'')}"></label>
-  <label>Revisões feitas<select data-f="rv">${['Nenhuma','24h ✓','7 dias ✓','30 dias ✓'].map((t,n)=>`<option value="${n}"${rv===n?' selected':''}>${t}</option>`).join('')}</select></label>
-  <div class="wide">${x.st===2&&x.dt?(nr?`Próxima revisão: <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> (${['24 horas','7 dias','30 dias'][rv]})`:'Todas as revisões feitas ✓'):'As revisões (24h, 7 e 30 dias) começam a contar quando você conclui o assunto.'}
-  <button data-a="add15">+15 min</button><button data-a="add30">+30 min</button></div>
+  <div class="wide">${i.sim?'':''}<button data-a="add15">+15 min</button><button data-a="add30">+30 min</button></div>
+  ${i.sim?'<div class="note">Simulado de fechamento: faça de 60 a 120 itens certo/errado (estilo Cebraspe), cronometrado, misturando todas as matérias. Anote questões e acertos acima para acompanhar sua evolução.</div>':revBlock(i)}
   <textarea data-f="nt" placeholder="Anotações: dúvidas, artigos para revisar, onde errou…">${esc(x.nt||'')}</textarea></div>`;
+}
+function revBlock(i){
+  const x=st(i.id),rv=x.rv||0,nr=nextRev(i.id),h=x.rh||[];
+  let head;
+  if(x.st!==2||!x.dt)head='As revisões começam quando você conclui o assunto: 7, 14, 30 e 60 dias depois, ajustadas pelo seu desempenho.';
+  else if(rv>=4)head='Ciclo de revisões concluído ✓';
+  else head=`Próxima: <b>R${rv+1}</b> em <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> · cerca de ${RMIN[rv]} min de questões`;
+  const m=rmsg[i.id];
+  return `<div class="rvb"><div>${head}${m?` <span class="rmsg ${m[0]}">${esc(m[1])}</span>`:''}</div>
+  ${x.st===2&&x.dt&&rv<4?`<div class="rf"><label>Questões da revisão<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
+  ${h.length?'<ol>'+h.map(r=>`<li>R${r.e+1} em ${fmtD(r.d)}: ${r.a}/${r.q} (${pct(r.a,r.q)}%)</li>`).join('')+'</ol>':''}
+  <div style="font-size:13px;color:var(--mute)">80% ou mais: avança. Entre 70% e 79%: repete a etapa. Abaixo de 70%: volta uma etapa e reaparece antes.</div></div>`;
 }
 function renderList(){
   const L=document.getElementById('list');
@@ -314,11 +337,12 @@ function renderList(){
     const its=ITEMS.filter(i=>i.w===week);
     L.innerHTML=`<div class="lh">Cronograma ${week}<span>Siga a ordem. Terminou antes? Já pode começar o próximo.</span></div>`+its.map(i=>rowHtml(i,false)).join('');
   }else if(view==='rev'){
-    const t=today();const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t}).sort((a,b)=>nextRev(a.id)<nextRev(b.id)?-1:1);
-    L.innerHTML=`<div class="lh">Revisões para hoje<span>Abra o assunto, revise e marque a etapa em "Revisões feitas".</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão vencida. Elas aparecem aqui 1, 7 e 30 dias depois que você conclui um assunto.</div>');
+    const t=today();const revToday=i=>{const h=st(i.id).rh;return h&&h.length&&h[h.length-1].d===t};const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t||revToday(i)}).sort((a,b)=>{const x=nextRev(a.id),y=nextRev(b.id);return x<y?-1:x>y?1:b.s-a.s});
+    const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,3)],0);
+    L.innerHTML=`<div class="lh">Revisões para hoje: ${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}<span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>');
   }else{
-    L.innerHTML=`<div class="lh">Progresso por matéria<span>Itens concluídos · tempo</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di);const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
-      return `<div class="dr"><span>${esc(n)}</span><i style="--w:${pct(dn,its.length)}%"></i><span class="num">${dn}/${its.length}</span><span class="num">${hm(sec)}</span></div>`}).join('')+'</div>';
+    L.innerHTML=`<div class="lh">Progresso por matéria<span>Concluídos · tempo · acerto nas revisões</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di);const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
+      return `<div class="dr"><span>${esc(n)}</span><i style="--w:${pct(dn,its.length)}%"></i><span class="num">${dn}/${its.length}</span><span class="num">${hm(sec)}</span><span class="num">${(()=>{let q=0,a=0;for(const i of its)for(const r of (st(i.id).rh||[])){q+=r.q;a+=r.a}return q?pct(a,q)+'%':'–'})()}</span></div>`}).join('')+'</div>';
   }
   const n=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length;
   const e=document.getElementById('revN');e.hidden=!n;e.textContent=n;
@@ -331,6 +355,13 @@ const list=document.getElementById('list');
 list.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=b.closest('.row').dataset.id;const x=st(id);
   if(b.dataset.a==='chk'){if(x.st===2)change(id,{st:1},true);else change(id,{st:2,dt:x.dt||today()},true);render();}
+  else if(b.dataset.a==='rev'){const row=b.closest('.row');const q=+row.querySelector('[data-r=q]').value,a=+row.querySelector('[data-r=a]').value;
+    if(!(q>0)||a<0||a>q){rmsg[id]=['dn','Preencha as questões e os acertos (acertos não pode passar das questões).'];open=id;renderList();return}
+    const rv=x.rv||0,p=a/q;let nv,msg;
+    if(p>=0.8){nv=rv+1;msg=['up',`${Math.round(p*100)}%: avançou para ${nv>=4?'o fim do ciclo ✓':'R'+(nv+1)}.`]}
+    else if(p>=0.7){nv=rv;msg=['eq',`${Math.round(p*100)}%: repete a R${rv+1} em ${RV[rv]} ${RV[rv]===1?'dia':'dias'}.`]}
+    else{nv=Math.max(0,rv-1);msg=['dn',`${Math.round(p*100)}%: ${nv===rv?'repete a R1 em 7 dias':'voltou para a R'+(nv+1)+' e reaparece em '+RV[nv]+' dias'}.`]}
+    change(id,{rv:nv,ld:today(),rh:[...(x.rh||[]),{d:today(),q,a,e:rv}]},true);rmsg[id]=msg;open=id;render();}
   else if(b.dataset.a==='open'){open=open===id?null:id;renderList();}
   else if(b.dataset.a==='play'){if(T.item===id&&T.run)pause();else start(id);}
   else if(b.dataset.a==='add15'||b.dataset.a==='add30'){change(id,{sec:(x.sec||0)+(b.dataset.a==='add15'?900:1800)},true);renderKpis();const r=document.querySelector(`.row[data-id="${id}"] .tm`);if(r)r.textContent=hm(st(id).sec);const f=document.querySelector(`.row[data-id="${id}"] [data-f=tm]`);if(f){const s=st(id).sec;f.value=Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')}}
