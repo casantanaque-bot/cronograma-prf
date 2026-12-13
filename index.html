@@ -209,6 +209,9 @@ button{cursor:pointer}
 .lsw button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;padding:5px 12px;border-radius:7px;display:inline-flex;align-items:center;gap:6px}
 .lsw button[aria-pressed=true]{background:#2a2f35;color:var(--ink);box-shadow:inset 0 -2px 0 var(--y)}
 .lsw em{font-style:normal;font-size:11px;font-weight:700;background:var(--y);color:#111;border-radius:6px;padding:0 6px}
+.lpr{background:#2a1716;color:#ff8a80;border-top:1px solid var(--line)}.lpr span{color:#d9a19c}
+.rsteps{margin:8px 0 10px;padding-left:20px;font-size:14px;color:var(--mute)}.rsteps b{color:var(--ink);font-weight:600}
+.rf label.rck{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;align-items:center;gap:6px;align-self:end;min-height:40px;color:var(--ink)!important}.rck input{width:18px;height:18px;accent-color:var(--y)}
 .lsub{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px}
 .scol{display:none;margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1;color:var(--ink)}
 .snav button{position:relative}
@@ -544,8 +547,8 @@ function revBlock(i){
   else head=`Próxima: <b>R${rv+1}</b> em <b class="${nr<=today()?'due':''}">${fmtD(nr)}</b> · cerca de ${RMIN[rv]} min de questões`;
   const m=rmsg[i.id];
   return `<div class="rvb"><div>${head}${m?` <span class="rmsg ${m[0]}">${esc(m[1])}</span>`:''}</div>
-  ${x.st===2&&x.dt&&rv<4?`<div class="rf"><label>Questões da revisão<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
-  ${h.length?'<ol>'+h.map(r=>`<li>R${r.e+1} em ${fmtD(r.d)}: ${r.a}/${r.q} (${pct(r.a,r.q)}%)</li>`).join('')+'</ol>':''}
+  ${x.st===2&&x.dt&&rv<4?`<ol class="rsteps"><li>Revise os <b>cards do Anki</b> desse assunto ou o seu <b>resumo</b>.</li><li>Refaça as <b>questões que você errou</b> no caderno desse assunto.</li><li>Registre abaixo quantas refez e quantas acertou.</li></ol><div class="rf"><label class="rck"><input type="checkbox" data-r="k"> Anki</label><label class="rck"><input type="checkbox" data-r="s"> Resumo</label><label>Questões refeitas<input data-r="q" type="number" min="1" inputmode="numeric"></label><label>Acertos<input data-r="a" type="number" min="0" inputmode="numeric"></label><button class="go" data-a="rev">Registrar R${rv+1}</button></div>`:''}
+  ${h.length?'<ol>'+h.map(r=>`<li>R${r.e+1} em ${fmtD(r.d)}: ${r.a}/${r.q} (${pct(r.a,r.q)}%)${r.k?' · Anki':''}${r.s?' · resumo':''}</li>`).join('')+'</ol>':''}
   <div style="font-size:13px;color:var(--mute)">80% ou mais: avança. Entre 70% e 79%: repete a etapa. Abaixo de 70%: volta uma etapa e reaparece antes.</div></div>`;
 }
 
@@ -569,7 +572,7 @@ function renderSide(){
   const el=document.getElementById('sideTop');
   let q=0,a=0,sec=0,dn=0,tot=0;for(const i of ITEMS){if(i.x)continue;tot++;const x=st(i.id);const [qq,aa]=qa(i.id);q+=qq;a+=aa;sec+=x.sec||0;if(x.st===2)dn++}
   const u=CTX.user,nm=u.displayName||(u.email||'').split('@')[0],ini=(nm.split(/\s+/).map(s=>s[0]).join('').slice(0,2)||'?').toUpperCase();
-  const t=today(),nrev=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=t}).length,nal=alertas().length,cw=curWeek();
+  const t=today(),nrev=revCount(),nal=alertas().length,cw=curWeek();
   const cur=k=>`aria-current="${view===k&&!(k==='sem'&&week!==cw)}"`;
   el.innerHTML=`<div class="sbrand">${SI.shield}Cronograma <em>PRF</em><button class="sclose" data-nav="close" aria-label="Fechar menu">✕</button><button class="scol" data-nav="col" aria-label="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}" title="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}">${document.body.classList.contains('sc')?'»':'«'}</button></div>
   <div class="suser"><i>${esc(ini)}</i><div style="min-width:0"><b>${esc(nm)}</b><span>${esc(u.email||'')}</span></div></div>
@@ -628,7 +631,9 @@ document.getElementById('list').addEventListener('click',e=>{
 document.getElementById('list').addEventListener('submit',async e=>{if(e.target.id!=='pdfForm')return;e.preventDefault();const f=e.target;const u=f.u.value.trim();
   if(!/^https:\/\//.test(u)){toast('O link precisa começar com https://');return}
   if(await pdfSave([...PDFS,{d:+f.d.value,t:f.t.value.trim(),u}])){toast('PDF adicionado');renderList();renderSide()}});
-function swHtml(){const n=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length;
+function prioList(due){const ex=new Set((due||[]).map(i=>i.id));return alertas().map(x=>x.i).filter(i=>!ex.has(i.id)&&!(nextRev(i.id)&&nextRev(i.id)<=today()))}
+function revCount(){return ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length+prioList().length}
+function swHtml(){const n=revCount();
   return `<div class="lsw"><button type="button" data-sw="sem" aria-pressed="${view==='sem'}">${esc(wName(week||curWeek()))}</button><button type="button" data-sw="rev" aria-pressed="${view==='rev'}">Revisões${n?`<em>${n}</em>`:''}</button></div>`}
 document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;view=b.dataset.sw;if(view==='sem'&&!week)week=curWeek();open=null;render()});
 function renderList(){
@@ -638,8 +643,8 @@ function renderList(){
     L.innerHTML=`<div class="lh">${swHtml()}<span>${week>LASTB?'Fechamento de edital: questões em massa, teste, pontos fracos e simulado. Ao concluir, a próxima semana é liberada.':'Siga a ordem. Terminou antes? Já pode começar o próximo.'}</span></div>`+its.map(i=>rowHtml(i,false)).join('');
   }else if(view==='rev'){
     const t=today();const revToday=i=>{const h=st(i.id).rh;return h&&h.length&&h[h.length-1].d===t};const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t||revToday(i)}).sort((a,b)=>{const x=nextRev(a.id),y=nextRev(b.id);return x<y?-1:x>y?1:b.s-a.s});
-    const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,3)],0);
-    L.innerHTML=`<div class="lh"><div>${swHtml()}<small class="lsub">${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}</small></div><span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>');
+    const pr=prioList(its);const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,3)],0);
+    L.innerHTML=`<div class="lh"><div>${swHtml()}<small class="lsub">${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}</small></div><span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(pr.length?`<div class="lh lpr">Prioridade: ${pr.length} assunto${pr.length===1?'':'s'} abaixo de 60%<span>Aparecem aqui todo dia, mesmo fora da data da revisão, até você passar de 60% de acerto.</span></div>`+pr.map(i=>rowHtml(i,true)).join(''):'')+(its.length?(pr.length?'<div class="lh">Revisões programadas<span>7, 14, 30 e 60 dias</span></div>':'')+its.map(i=>rowHtml(i,true)).join(''):(pr.length?'':'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>'));
   }else if(view==='adm'){L.innerHTML=admHtml()+pdfAdmHtml();
   }else if(view==='alr'){L.innerHTML=alrHtml();
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
@@ -648,7 +653,7 @@ function renderList(){
     L.innerHTML=`<div class="lh">Desempenho por matéria<span>Concluídos · tempo · acerto nas revisões</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
       return `<div class="dr"><span>${esc(n)}</span><i style="--w:${pct(dn,its.length)}%"></i><span class="num">${dn}/${its.length}</span><span class="num">${hm(sec)}</span><span class="num">${(()=>{let q=0,a=0;for(const i of its)for(const r of (st(i.id).rh||[])){q+=r.q;a+=r.a}return q?pct(a,q)+'%':'–'})()}</span></div>`}).join('')+'</div>';
   }
-  const n=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length;
+  const n=revCount();
   const e=document.getElementById('revN');e.hidden=!n;e.textContent=n;renderSide();
 }
 function render(){renderWeeks();renderKpis();renderList();for(const [k,v] of [['tSem','sem'],['tRev','rev'],['tDis','dis'],['tAdm','adm']])document.getElementById(k).setAttribute('aria-pressed',view===v)}
@@ -666,13 +671,13 @@ list.addEventListener('click',e=>{
     if(p.q!==''&&p.ac!==''&&p.ac>p.q){toast('Os acertos não podem passar das questões feitas.');return}
     const dt=g('[data-f=dt]').value;if(dt)p.dt=dt;if(p.st===2&&!p.dt)p.dt=x.dt||today();
     change(id,p,true);logDay(Math.max(0,p.sec-(x.sec||0)));open=null;render();toast('Atividade registrada ✓');}
-  else if(b.dataset.a==='rev'){const row=b.closest('.row');const q=+row.querySelector('[data-r=q]').value,a=+row.querySelector('[data-r=a]').value;
+  else if(b.dataset.a==='rev'){const row=b.closest('.row');const q=+row.querySelector('[data-r=q]').value,a=+row.querySelector('[data-r=a]').value,rk=row.querySelector('[data-r=k]').checked,rs=row.querySelector('[data-r=s]').checked;
     if(!(q>0)||a<0||a>q){rmsg[id]=['dn','Preencha as questões e os acertos (acertos não pode passar das questões).'];open=id;renderList();return}
     const rv=x.rv||0,p=a/q;let nv,msg;
     if(p>=0.8){nv=rv+1;msg=['up',`${Math.round(p*100)}%: avançou para ${nv>=4?'o fim do ciclo ✓':'R'+(nv+1)}.`]}
     else if(p>=0.7){nv=rv;msg=['eq',`${Math.round(p*100)}%: repete a R${rv+1} em ${RV[rv]} ${RV[rv]===1?'dia':'dias'}.`]}
     else{nv=Math.max(0,rv-1);msg=['dn',`${Math.round(p*100)}%: ${nv===rv?'repete a R1 em 7 dias':'voltou para a R'+(nv+1)+' e reaparece em '+RV[nv]+' dias'}.`]}
-    change(id,{rv:nv,ld:today(),rh:[...(x.rh||[]),{d:today(),q,a,e:rv}]},true);logDay(0);rmsg[id]=msg;open=null;render();toast('Revisão registrada ✓ '+msg[1]);}
+    change(id,{rv:nv,ld:today(),rh:[...(x.rh||[]),Object.assign({d:today(),q,a,e:rv},rk?{k:1}:{},rs?{s:1}:{})]},true);logDay(0);rmsg[id]=msg;open=null;render();toast('Revisão registrada ✓ '+msg[1]);}
   else if(b.dataset.a==='open'){open=open===id?null:id;renderList();}
   else if(b.dataset.a==='play'){if(T.item===id&&T.run)pause();else start(id);}
   else if(b.dataset.a==='add15'||b.dataset.a==='add30'){change(id,{sec:(x.sec||0)+(b.dataset.a==='add15'?900:1800)},true);renderKpis();const r=document.querySelector(`.row[data-id="${id}"] .tm`);if(r)r.textContent=hm(st(id).sec);setTF(id)}
