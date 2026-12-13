@@ -130,7 +130,22 @@ button{cursor:pointer}
 
 
 <style>
-.painel{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;margin:6px 0 14px}
+.painel{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"meta ciclo" "seq ciclo";grid-template-rows:auto 1fr;gap:12px;margin:6px 0 14px;align-items:start}
+.pmeta{grid-area:meta}.pciclo{grid-area:ciclo}.pstreak{grid-area:seq}
+@media(min-width:701px){.painel .pstreak{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:6px 18px;text-align:left}
+ .painel .pstreak .ph{flex-basis:100%}.painel .pstreak .orb{width:52px;height:52px;margin:0}.painel .pstreak .dots{margin:0 0 0 auto}}
+@media(max-width:700px){.painel{grid-template-columns:1fr;grid-template-areas:"meta" "ciclo" "seq"}}
+.pciclo{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pciclo .ph{align-self:stretch;font-size:14px;font-weight:600;display:flex;justify-content:space-between}.pciclo .ph small{font-weight:400;color:var(--mute)}
+.ring{position:relative;width:210px;height:210px}.ring svg{width:100%;height:100%;display:block}
+.ring path{transition:opacity .2s}.ring path:hover{opacity:1!important;stroke:#fff;stroke-width:1.5}
+.ring .rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.ring .rc b{font:700 34px/1 "Barlow Condensed",sans-serif}.ring .rc span{font-size:12px;color:var(--mute);margin-top:4px}
+.leg{align-self:stretch;display:grid;gap:3px;font-size:13px}
+.leg div{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:8px;align-items:center}
+.leg i{width:10px;height:10px;border-radius:3px}.leg span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leg span small{color:var(--mute);margin-left:4px}
+.leg em{font-style:normal;color:var(--mute);font-size:12px;white-space:nowrap}
+.legmore{border:0;background:none;color:var(--y);font-size:13px;font-weight:600;padding:2px 0;align-self:flex-start}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .pmeta .ph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .pmeta .ph b{color:var(--y);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:2px;text-transform:uppercase}
@@ -219,7 +234,7 @@ button{cursor:pointer}
 .dacc .accb{gap:0!important;padding:0 16px 12px}
 .as{display:grid;grid-template-columns:12px minmax(0,1fr) 70px 70px 90px 80px;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
 .as:hover{background:#1a1d21}.as.ah{cursor:default;font-size:12px;color:var(--mute);border-top:0}.as.ah:hover{background:none}
-.as>b{width:10px;height:10px;border-radius:50%;border:1.5px solid #555b63}.as>b.ok{background:var(--g);border-color:var(--g)}.as.ah>b{border:0}
+.as>b{width:10px;height:10px;border-radius:50%;border:1.5px solid #555b63}.as>b.ok{background:var(--g);border-color:var(--g)}.as>b.mid{background:linear-gradient(90deg,var(--g) 50%,transparent 50%);border-color:var(--g)}.as.ah>b{border:0}
 .as .an small{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}
 .as .num{text-align:right}
 @media(max-width:700px){.dacc>button{grid-template-columns:14px minmax(0,1fr) auto}.dbar{display:none}
@@ -480,6 +495,25 @@ open:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 fire:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 .2 2 1 3 2 3.5C11 9 11 5.5 12 2z"/></svg>'};
 function studyDays(){const s=new Set(Object.keys(M.days||{}));for(const k of Object.keys(S)){const x=S[k];if(!x||!BYID[k])continue;if(x.dt&&x.st===2)s.add(x.dt);for(const r of (x.rh||[]))s.add(r.d)}return s}
 function hmTxt(sec){sec=Math.round(sec||0);return Math.floor(sec/3600)+'h '+String(Math.floor(sec%3600/60)).padStart(2,'0')+'m'}
+const DCOR=['#f5c400','#5b93f0','#57c47b','#ff7b72','#c084fc','#2dd4bf','#fb923c','#f472b6','#a3e635','#38bdf8','#e879f9','#94a3b8','#fda4af','#86efac','#fcd34d','#7dd3fc','#cbd5e1','#fde68a'];
+const PLAN={0:90,1:60,2:60};let legAll=false;
+function planMin(i){return i.x?(i.d===SIMD?180:60):(PLAN[i.t]||60)}
+function cicloHtml(its){
+  its=[...its].sort((a,b)=>a.o-b.o);const n=its.length;if(!n)return '';const R1=100,R0=68,c=105,gap=n>40?.006:.012;let svg='';
+  const arc=(a0,a1)=>{const p=(r,a)=>[c+r*Math.sin(a),c-r*Math.cos(a)];const [x0,y0]=p(R1,a0),[x1,y1]=p(R1,a1),[x2,y2]=p(R0,a1),[x3,y3]=p(R0,a0),lg=a1-a0>Math.PI?1:0;
+    return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${R1} ${R1} 0 ${lg} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}L${x2.toFixed(2)} ${y2.toFixed(2)}A${R0} ${R0} 0 ${lg} 0 ${x3.toFixed(2)} ${y3.toFixed(2)}Z`};
+  let sec=0,plan=0,dn=0;const leg={};
+  its.forEach((i,k)=>{const x=st(i.id),a0=k/n*2*Math.PI+gap*Math.PI,a1=(k+1)/n*2*Math.PI-gap*Math.PI,col=DCOR[i.d%DCOR.length],op=x.st===2?1:x.st===1?.55:.2;
+    sec+=x.sec||0;plan+=planMin(i);if(x.st===2)dn++;const L=leg[i.d]=leg[i.d]||{n:0,m:0,s:0,dn:0};L.n++;L.m+=planMin(i);L.s+=x.sec||0;if(x.st===2)L.dn++;
+    svg+=`<path d="${arc(a0,a1)}" fill="${col}" opacity="${op}" data-go="${i.id}" style="cursor:pointer"><title>${esc(DISC[i.d])}: ${esc(i.a)}${x.st===2?' (feita)':''}</title></path>`});
+  const mh=m=>Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
+  const ent=Object.entries(leg).sort((a,b)=>b[1].m-a[1].m),show=legAll?ent:ent.slice(0,6);
+  return `<div class="pcard pciclo"><div class="ph">Ciclo da meta<small>${dn}/${n} feitas</small></div>
+   <div class="ring"><svg viewBox="0 0 210 210" aria-label="Ciclo de estudos da meta">${svg}</svg><div class="rc"><b>${pct(dn,n)}%</b><span>${hmTxt(sec)} / ${mh(plan)}</span></div></div>
+   <div class="leg">${show.map(([d,L])=>`<div><i style="background:${DCOR[d%DCOR.length]}"></i><span>${esc(DISC[d])}<small>${L.dn}/${L.n}</small></span><em>${mh(L.m)}</em></div>`).join('')}</div>
+   ${ent.length>6?`<button class="legmore" type="button" data-legmore>${legAll?'Ver menos ▴':'Ver todas ('+ent.length+') ▾'}</button>`:''}</div>`}
+document.getElementById('painel').addEventListener('click',e=>{if(e.target.closest('[data-legmore]')){legAll=!legAll;renderPainel();return}
+  const g=e.target.closest('[data-go]');if(g){const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50)}});
 function renderPainel(){
   const el=document.getElementById('painel');if(!el)return;el.hidden=view!=='sem';if(view!=='sem')return;
   const w=week,its=ITEMS.filter(i=>i.w===w),main=its.filter(i=>!i.x),dn=main.filter(i=>st(i.id).st===2).length;
@@ -499,7 +533,7 @@ function renderPainel(){
   <div class="tiles"><div class="tile t1"><div class="ic">${IC.star}</div><div><span>Desempenho da meta</span><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><small>${a} acertos de ${q}</small></div></div>
   <div class="tile t2"><div class="ic">${IC.chk}</div><div><span>Questões resolvidas</span><b>${q}</b><small>total da meta</small></div></div>
   <div class="tile t3"><div class="ic">${IC.clock}</div><div><span>Horas de estudo</span><b>${hmTxt(sec)}</b><small>total da meta</small></div></div></div></div>
-  <div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>`;
+  ${cicloHtml(its)}<div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>`;
 }
 function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
@@ -662,10 +696,19 @@ function renderList(){
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
   }else if(view==='bizu'){L.innerHTML=bizuHtml();
   }else{
+    const TOV=[[/^Proporcionalidade – (Divisão|Números) diretamente/,'Grandezas diretamente proporcionais'],[/^Proporcionalidade – (Divisão|Números) inversamente/,'Grandezas inversamente proporcionais'],
+      [/^Proporcionalidade – Razão/,'Razão e proporção'],[/^Proporcionalidade – Regra de três/,'Regra de três'],
+      [/^Estatística – (Introdução|Tabelas)/,'Estatística: conceitos, variáveis e tabelas'],[/^Estatística – (Média|Moda|Mediana|Separatrizes|Medidas de Posição)/,'Estatística: medidas de posição'],
+      [/^Estatística – (Medidas de Dispersão|Desvio|Variância)/,'Estatística: medidas de dispersão'],
+      [/^CTB – Disposições preliminares/,'CTB – Veículos'],[/^CTB – Processo Administrativo/,'CTB – Sistema Nacional de Trânsito'],[/^Prisões cautelares/,'Prisões – Aspectos gerais']];
+    const tKey=t=>{for(const [r,v] of TOV)if(r.test(t))return v;if(/^Redação da semana/i.test(t))return 'Redações semanais';let s=t.replace(/\s*[–-]\s*(Partes?|Parts?|Aulas?|Exercícios de Fixação)\b.*$/i,'');if(!/nº\s*\d/.test(s))s=s.replace(/\s+\d{2}(\s+(e|a)\s+\d{2})?(\s+e\s+.*)?$/,'');const c=s.indexOf(':');if(c>0)s=s.slice(0,c);s=s.replace(/\s*\([^)]*\)\s*$/,'');return s.trim()};
     const cor=p=>p==null?'var(--mute)':p>=.8?'#57c47b':p>=.6?'#f5c400':'#ff7b72';
-    L.innerHTML=`<div class="lh">Desempenho por matéria<span>Toque na matéria para ver o desempenho de cada assunto (atividade + revisões).</span></div>`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';
-      let dn=0,sec=0,q=0,a=0;const rows=its.map(i=>{const x=st(i.id),[qq,aa]=qa(i.id);if(x.st===2)dn++;sec+=x.sec||0;q+=qq;a+=aa;const p=qq?aa/qq:null;
-        return `<div class="as" data-go="${i.id}"><b class="${x.st===2?'ok':''}"></b><span class="an">${esc(i.a)}${x.st===2&&x.rv?` <small>R${Math.min(x.rv,4)}</small>`:''}</span><span class="num">${qq||'–'}</span><span class="num">${qq?aa:'–'}</span><span class="num" style="color:${cor(p)};font-weight:700">${p==null?'–':Math.round(p*100)+'%'}</span><span class="num">${x.sec?hm(x.sec):'–'}</span></div>`}).join('');
+    L.innerHTML=`<div class="lh">Desempenho por matéria<span>Toque na matéria para ver o desempenho de cada assunto, somando todas as aulas, atividades e revisões dele.</span></div>`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';
+      let dn=0,sec=0,q=0,a=0;const G=new Map();
+      for(const i of its){const x=st(i.id),[qq,aa]=qa(i.id);if(x.st===2)dn++;sec+=x.sec||0;q+=qq;a+=aa;const k=tKey(i.a);
+        const g=G.get(k)||{n:0,dn:0,q:0,a:0,s:0,first:null,next:null};g.n++;if(x.st===2)g.dn++;g.q+=qq;g.a+=aa;g.s+=x.sec||0;if(!g.first)g.first=i.id;if(!g.next&&x.st!==2)g.next=i.id;G.set(k,g)}
+      const rows=[...G].map(([k,g])=>{const pp=g.q?g.a/g.q:null;
+        return `<div class="as" data-go="${g.next||g.first}"><b class="${g.dn===g.n?'ok':g.dn?'mid':''}"></b><span class="an">${esc(k)}${g.n>1?` <small>${g.dn}/${g.n}</small>`:''}</span><span class="num">${g.q||'–'}</span><span class="num">${g.q?g.a:'–'}</span><span class="num" style="color:${cor(pp)};font-weight:700">${pp==null?'–':Math.round(pp*100)+'%'}</span><span class="num">${g.s?hm(g.s):'–'}</span></div>`}).join('');
       const p=q?a/q:null;
       return `<div class="acc dacc" data-acc><button type="button"><i>›</i><span class="dn2">${esc(n)}</span><span class="dbar"><em style="width:${pct(dn,its.length)}%"></em></span><span class="dst">${dn}/${its.length} · ${hm(sec)} · <b style="color:${cor(p)}">${p==null?'–':Math.round(p*100)+'%'}</b></span></button>
       <div class="accb"><div class="as ah"><b></b><span class="an">Assunto</span><span class="num">Questões</span><span class="num">Acertos</span><span class="num">Desempenho</span><span class="num">Tempo</span></div>${rows}</div></div>`}).join('');
