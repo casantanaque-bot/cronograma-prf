@@ -77,8 +77,10 @@ button{cursor:pointer}
     <button class="glocal" id="gout" hidden>Entrar com outra conta</button>
   </div>
 </div>
+<aside class="side" id="side" aria-label="Menu"></aside><div class="sdim" id="sdim" hidden></div>
 <header class="top">
   <div class="wrap bar">
+    <button class="ib hb" id="hb" type="button" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div class="seg" role="group" aria-label="Modo">
       <button id="mCron" aria-pressed="true">Cronômetro</button>
       <button id="mPomo" aria-pressed="false">Pomodoro</button>
@@ -169,6 +171,60 @@ button{cursor:pointer}
 .mais[open] .menu{display:flex}.menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;z-index:9;min-width:190px}
 .menu .sync{padding:2px 4px}
 @media(max-width:700px){.bar{flex-wrap:wrap;row-gap:2px;column-gap:6px}.now{order:9;flex-basis:100%;font-size:11px}.clock{font-size:23px}.clock small{display:none}.seg button{padding:3px 7px;font-size:13px;min-height:30px}.ib{width:32px;height:32px}.mais summary{min-height:30px;padding:0 8px}.mais{margin-left:auto}}
+</style>
+
+<style>
+/* ---------- lateral ---------- */
+.side{position:fixed;left:0;top:0;bottom:0;width:262px;background:#0e1012;border-right:1px solid var(--line);z-index:12;display:flex;flex-direction:column;overflow-y:auto;transform:translateX(-102%);transition:transform .2s;padding:14px 12px 16px;color-scheme:dark}
+.side.open{transform:none;box-shadow:20px 0 60px rgba(0,0,0,.5)}
+.sdim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:11}
+.hb{display:grid}
+@media(min-width:1000px){body{padding-left:262px}.side{transform:none}.hb,.sclose{display:none!important}#weeks,.tabs{display:none!important}.sdim{display:none}}
+.sbrand{display:flex;align-items:center;gap:8px;font:700 19px "Barlow Condensed",sans-serif;letter-spacing:.5px;padding:2px 6px 12px}
+.sbrand svg{width:24px;height:24px;color:var(--y)}.sbrand em{font-style:normal;color:var(--y)}
+.sclose{margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;width:32px;height:32px}
+.suser{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.suser i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#2b3036;font:700 14px Barlow,sans-serif;font-style:normal}
+.suser b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.suser span{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sperf{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--y);border-radius:12px;padding:10px 12px}
+.sperf small{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute)}
+.sperf b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif}
+.sperf span{display:block;font-size:12px;color:var(--mute)}
+.sperf .sg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.sperf .sg div{font-size:12px;color:var(--mute)}.sperf .sg strong{display:block;color:var(--ink);font-size:14px}
+.snav{display:flex;flex-direction:column;gap:2px;margin-top:14px}
+.snav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);text-align:left;padding:9px 10px;border-radius:9px;font-size:15px}
+.snav button:hover{background:#1a1d21}.snav button[aria-current=true]{background:#22262b;box-shadow:inset 3px 0 0 var(--y)}
+.snav button svg{width:19px;height:19px;flex:none;color:#aab0b8}
+.snav button em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#2f3a1f;color:#b7e36b}
+.snav button em.red{background:#3a1c1b;color:#ff8a80}
+.snav hr{border:0;border-top:1px solid var(--line);margin:8px 4px}
+.swk{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px 18px;border-left:1px solid var(--line);padding-left:8px;max-height:260px;overflow-y:auto}
+.swk button{font-size:14px;padding:6px 8px;color:var(--mute)}
+.swk button b{font-weight:500;color:var(--ink)}.swk button span{margin-left:auto;font-size:12px;color:var(--mute)}
+.swk button.cur b{color:var(--y)}
+.side{}#sideTop{flex:none}.sbot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:6px}
+.sbot .bk{width:100%;justify-content:flex-start;min-height:36px}.sbot .sync{padding:0 4px}
+.mais{display:none!important}
+/* ---------- alertas, PDFs e Bizu ---------- */
+.alr{display:grid;gap:10px;padding:14px 16px 18px}
+.alc{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:#1a1d21;border:1px solid var(--line);border-left:4px solid var(--c,#ff7b72);border-radius:12px;padding:12px 14px}
+.alc .pc{font:700 28px/1 "Barlow Condensed",sans-serif;color:var(--c,#ff7b72);min-width:62px;text-align:center}
+.alc b{display:block;font-size:15px}.alc span{display:block;font-size:13px;color:var(--mute)}
+.alc .pr{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;background:#3a1c1b;color:#ff8a80}
+.alc button{border:1px solid var(--line);background:none;border-radius:9px;padding:8px 12px;font-weight:600;white-space:nowrap}
+.alsum{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 0}.alsum span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--mute)}.alsum span b{color:var(--ink)}
+@media(max-width:640px){.alc{grid-template-columns:auto 1fr}.alc button{grid-column:1/-1}}
+.acc{border-top:1px solid var(--line)}.acc>button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;color:var(--ink);padding:14px 16px;font-size:16px;font-weight:600;text-align:left}
+.acc>button span{margin-left:auto;font-size:13px;font-weight:400;color:var(--mute)}.acc>button i{font-style:normal;color:var(--mute);transition:transform .15s}.acc.open>button i{transform:rotate(90deg)}
+.accb{display:none;padding:0 16px 14px}.acc.open .accb{display:grid;gap:8px}
+.pdfl{display:flex;align-items:center;gap:10px;background:#1a1d21;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);text-decoration:none}
+.pdfl svg{width:20px;height:20px;color:#ff8a80;flex:none}.pdfl span{margin-left:auto;font-size:12px;color:var(--mute)}
+.bz{background:#1a1d21;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.bz b{display:block;font-size:14px}.bz p{margin:4px 0 0;font-size:13px;color:var(--mute);white-space:pre-wrap}
+.admpdf{display:grid;grid-template-columns:200px 1fr 1.4fr auto;gap:10px;padding:12px 16px;align-items:end}
+.admpdf label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.admpdf input,.admpdf select{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;color:var(--ink)}
+@media(max-width:800px){.admpdf{grid-template-columns:1fr}}
+.pdfadm{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line);font-size:14px}.pdfadm span{color:var(--mute);font-size:13px}.pdfadm button{margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;padding:4px 10px}
 </style>
 <style>
 .list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:40px}
@@ -411,7 +467,7 @@ function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
 }
 function renderKpis(){
-  document.getElementById('kpis').hidden=view==='sem';renderPainel();
+  document.getElementById('kpis').hidden=['sem','alr','pdf','bizu','adm'].includes(view);renderPainel();if(view==='sem')renderSide();
   const its=view==='sem'?ITEMS.filter(i=>i.w===week):ITEMS.filter(i=>!i.x);
   const k=kpis(its);if(view!=='sem')k[0][1]='itens do edital concluídos';
   document.getElementById('kpis').innerHTML=k.map(([v,l])=>`<div class="kpi"><b class="num">${esc(v)}</b><span>${l}</span></div>`).join('');
@@ -469,6 +525,83 @@ function revBlock(i){
   ${h.length?'<ol>'+h.map(r=>`<li>R${r.e+1} em ${fmtD(r.d)}: ${r.a}/${r.q} (${pct(r.a,r.q)}%)</li>`).join('')+'</ol>':''}
   <div style="font-size:13px;color:var(--mute)">80% ou mais: avança. Entre 70% e 79%: repete a etapa. Abaixo de 70%: volta uma etapa e reaparece antes.</div></div>`;
 }
+
+/* ---------- lateral, alertas, PDFs e Bizu ---------- */
+const BASED=DISC.slice(0,SIMD);let PDFS=[],BIZU={};
+const SI={meta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg>',
+cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>',
+alr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+dis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+pdf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 14h6M9 18h4"/></svg>',
+bizu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>',
+adm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.9V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>'};
+function qa(id){const x=st(id);let q=+x.q||0,a=+x.ac||0;for(const r of (x.rh||[])){q+=r.q;a+=r.a}return [q,a]}
+function alertas(){const out=[];for(const i of ITEMS){if(i.x)continue;const [q,a]=qa(i.id);if(q>=10&&a/q<.6)out.push({i,q,a,p:a/q})}return out.sort((x,y)=>x.p-y.p)}
+let wkOpen=false;
+function renderSide(){
+  const sd=document.getElementById('side');if(!sd)return;
+  if(!document.getElementById('sideTop')){sd.innerHTML='<div id="sideTop"></div><div class="sbot" id="sbot"></div>';const bot=document.getElementById('sbot');for(const id of ['sync','exp','login'])bot.appendChild(document.getElementById(id));bot.appendChild(document.getElementById('imp').closest('label'))}
+  const el=document.getElementById('sideTop');
+  let q=0,a=0,sec=0,dn=0,tot=0;for(const i of ITEMS){if(i.x)continue;tot++;const x=st(i.id);const [qq,aa]=qa(i.id);q+=qq;a+=aa;sec+=x.sec||0;if(x.st===2)dn++}
+  const u=CTX.user,nm=u.displayName||(u.email||'').split('@')[0],ini=(nm.split(/\s+/).map(s=>s[0]).join('').slice(0,2)||'?').toUpperCase();
+  const t=today(),nrev=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=t}).length,nal=alertas().length,cw=curWeek();
+  const cur=k=>`aria-current="${view===k&&!(k==='sem'&&week!==cw)}"`;
+  el.innerHTML=`<div class="sbrand">${SI.shield}Cronograma <em>PRF</em><button class="sclose" data-nav="close" aria-label="Fechar menu">✕</button></div>
+  <div class="suser"><i>${esc(ini)}</i><div style="min-width:0"><b>${esc(nm)}</b><span>${esc(u.email||'')}</span></div></div>
+  <div class="sperf"><small>Desempenho total</small><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>${a} acertos de ${q} questões</span>
+   <div class="sg"><div><strong>${hmTxt(sec)}</strong>estudadas</div><div><strong>${dn}/${tot}</strong>atividades</div></div></div>
+  <nav class="snav">
+   <button data-nav="meta" ${cur('sem')}>${SI.meta}Meta atual<em style="background:none;color:var(--mute);font-weight:500">${esc(wName(cw))}</em></button>
+   <button data-nav="wk">${SI.cal}Cronogramas<em style="background:none;color:var(--mute)">${wkOpen?'▾':'▸'}</em></button>
+   ${wkOpen?`<div class="swk">${visW().map(w=>{const its=ITEMS.filter(i=>i.w===w&&!i.x),d=its.filter(i=>st(i.id).st===2).length;return `<button data-w="${w}" class="${w===cw?'cur':''}" aria-current="${view==='sem'&&week===w}"><b>${esc(wName(w))}</b><span>${d}/${its.length}</span></button>`}).join('')}</div>`:''}
+   <button data-nav="rev" ${cur('rev')}>${SI.rev}Revisões de hoje${nrev?`<em>${nrev}</em>`:''}</button>
+   <button data-nav="alr" ${cur('alr')}>${SI.alr}Alertas de erros${nal?`<em class="red">${nal}</em>`:''}</button>
+   <button data-nav="dis" ${cur('dis')}>${SI.dis}Desempenho por matéria</button>
+   <hr>
+   <button data-nav="pdf" ${cur('pdf')}>${SI.pdf}PDFs${PDFS.length?`<em style="background:#22262b;color:var(--mute)">${PDFS.length}</em>`:''}</button>
+   <button data-nav="bizu" ${cur('bizu')}>${SI.bizu}Bizu</button>
+   ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração</button>`:''}
+  </nav>`;
+}
+function sideOpen(o){document.getElementById('side').classList.toggle('open',o);document.getElementById('sdim').hidden=!o}
+document.getElementById('hb').onclick=()=>sideOpen(true);document.getElementById('sdim').onclick=()=>sideOpen(false);
+document.getElementById('side').addEventListener('click',e=>{
+  const w=e.target.closest('[data-w]');if(w){week=+w.dataset.w;view='sem';open=null;sideOpen(false);render();scrollTo({top:0});return}
+  const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
+  if(n==='close'){sideOpen(false);return}
+  if(n==='wk'){wkOpen=!wkOpen;renderSide();return}
+  if(n==='meta'){week=curWeek();view='sem'}else view=n;open=null;sideOpen(false);render();scrollTo({top:0});
+});
+function alrHtml(){const al=alertas();
+  const by={};for(const x of al)by[x.i.d]=(by[x.i.d]||0)+1;
+  return `<div class="lh">Alertas de erros: ${al.length} assunto${al.length===1?'':'s'} precisando de prioridade<span>Aparece aqui todo assunto com acerto abaixo de 60% em pelo menos 10 questões (atividade + revisões).</span></div>`+
+  (al.length?`<div class="alsum">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([d,n])=>`<span><b>${esc(DISC[d])}</b> · ${n} alerta${n>1?'s':''}</span>`).join('')}</div><div class="alr">`+al.map(({i,q,a,p})=>{const c=p<.4?'#ff5c52':'#ff9f43';const x=st(i.id),h=x.rh||[];const ult=h.length?h[h.length-1]:null;
+   return `<div class="alc" style="--c:${c}"><div class="pc">${Math.round(p*100)}%</div><div><b>${esc(i.a)}</b><span>${esc(DISC[i.d])} · ${esc(wName(i.w))} · ${a} acertos de ${q} questões${ult?` · última revisão ${fmtD(ult.d)}: ${pct(ult.a,ult.q)}%`:''}</span>
+   <span class="pr">${p<.4?'Prioridade máxima: refaça a teoria e depois questões':'Prioridade alta: revise o resumo e refaça questões'}</span></div><button data-go="${i.id}">Abrir assunto</button></div>`}).join('')+'</div>'
+  :'<div class="empty">Nenhum alerta. Quando você errar muito um assunto (menos de 60% em 10 questões ou mais), ele aparece aqui com o que fazer.</div>');
+}
+function pdfHtml(){return `<div class="lh">PDFs<span>Toque na matéria para ver os arquivos. Eles abrem numa nova aba.</span></div>`+BASED.map((n,d)=>{const l=PDFS.filter(p=>p.d===d);
+  return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${l.length} PDF${l.length===1?'':'s'}</span></button><div class="accb">${l.length?l.map(p=>`<a class="pdfl" href="${esc(p.u)}" target="_blank" rel="noopener">${SI.pdf}${esc(p.t)}<span>abrir ↗</span></a>`).join(''):'<div style="font-size:14px;color:var(--mute)">Nenhum PDF nesta matéria ainda.</div>'}</div></div>`}).join('')}
+function bizuHtml(){return `<div class="lh">Bizu<span>Resumo dos assuntos de cada matéria. Toque na matéria para abrir.</span></div>`+BASED.map((n,d)=>{const its=ITEMS.filter(i=>i.d===d&&!i.x);if(!its.length)return '';const fe=its.filter(i=>BIZU[i.id]).length;
+  return `<div class="acc" data-acc><button type="button"><i>›</i>${esc(n)}<span>${fe}/${its.length} resumos</span></button><div class="accb">${its.map(i=>`<div class="bz"><b>${esc(i.a)}</b><p>${BIZU[i.id]?esc(BIZU[i.id]):'Resumo em breve.'}</p></div>`).join('')}</div></div>`}).join('')}
+function pdfAdmHtml(){return `<div class="lh" style="border-top:1px solid var(--line)">PDFs<span>${PDFS.length} arquivo(s). Cole o link de compartilhamento do Google Drive.</span></div>
+  <form class="admpdf" id="pdfForm" autocomplete="off"><label>Matéria<select name="d">${BASED.map((n,d)=>`<option value="${d}">${esc(n)}</option>`).join('')}</select></label>
+  <label>Título<input name="t" required placeholder="Ex.: Resumo de Crase"></label><label>Link do Google Drive<input name="u" type="url" required placeholder="https://drive.google.com/..."></label><button class="reg" type="submit">Adicionar PDF</button></form>
+  ${PDFS.map((p,k)=>`<div class="pdfadm"><b>${esc(p.t)}</b><span>${esc(BASED[p.d]||'')}</span><button data-pdfdel="${k}">Remover</button></div>`).join('')}`}
+async function pdfSave(l){try{await CTX.fs.collection('conteudo').doc('pdfs').set({lista:l});PDFS=l;return true}catch(e){toast('Não foi possível salvar: '+(e.code||'erro'));return false}}
+(async()=>{try{const s=await CTX.fs.collection('conteudo').doc('pdfs').get();if(s.exists)PDFS=(s.data().lista||[]).filter(p=>p&&/^https:\/\//.test(p.u||''))}catch(e){}
+  try{const s=await CTX.fs.collection('conteudo').doc('bizu').get();if(s.exists)BIZU=s.data().t||{}}catch(e){}
+  if(view==='pdf'||view==='bizu')renderList();renderSide()})();
+document.getElementById('list').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){const i=BYID[g.dataset.go];week=i.w;view='sem';open=i.id;render();setTimeout(()=>{const r=document.querySelector(`.row[data-id="${i.id}"]`);if(r)r.scrollIntoView({block:'center'})},50);return}
+  const ac=e.target.closest('[data-acc]>button');if(ac){ac.parentElement.classList.toggle('open');return}
+  const pd=e.target.closest('[data-pdfdel]');if(pd&&CTX.isAdmin){const k=+pd.dataset.pdfdel;if(!confirm('Remover o PDF "'+PDFS[k].t+'"?'))return;pdfSave(PDFS.filter((_,j)=>j!==k)).then(ok=>{if(ok){toast('PDF removido');renderList();renderSide()}})}
+});
+document.getElementById('list').addEventListener('submit',async e=>{if(e.target.id!=='pdfForm')return;e.preventDefault();const f=e.target;const u=f.u.value.trim();
+  if(!/^https:\/\//.test(u)){toast('O link precisa começar com https://');return}
+  if(await pdfSave([...PDFS,{d:+f.d.value,t:f.t.value.trim(),u}])){toast('PDF adicionado');renderList();renderSide()}});
 function renderList(){
   const L=document.getElementById('list');
   if(view==='sem'){
@@ -478,13 +611,16 @@ function renderList(){
     const t=today();const revToday=i=>{const h=st(i.id).rh;return h&&h.length&&h[h.length-1].d===t};const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t||revToday(i)}).sort((a,b)=>{const x=nextRev(a.id),y=nextRev(b.id);return x<y?-1:x>y?1:b.s-a.s});
     const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,3)],0);
     L.innerHTML=`<div class="lh">Revisões para hoje: ${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}<span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>');
-  }else if(view==='adm'){L.innerHTML=admHtml();
+  }else if(view==='adm'){L.innerHTML=admHtml()+pdfAdmHtml();
+  }else if(view==='alr'){L.innerHTML=alrHtml();
+  }else if(view==='pdf'){L.innerHTML=pdfHtml();
+  }else if(view==='bizu'){L.innerHTML=bizuHtml();
   }else{
-    L.innerHTML=`<div class="lh">Progresso por matéria<span>Concluídos · tempo · acerto nas revisões</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
+    L.innerHTML=`<div class="lh">Desempenho por matéria<span>Concluídos · tempo · acerto nas revisões</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
       return `<div class="dr"><span>${esc(n)}</span><i style="--w:${pct(dn,its.length)}%"></i><span class="num">${dn}/${its.length}</span><span class="num">${hm(sec)}</span><span class="num">${(()=>{let q=0,a=0;for(const i of its)for(const r of (st(i.id).rh||[])){q+=r.q;a+=r.a}return q?pct(a,q)+'%':'–'})()}</span></div>`}).join('')+'</div>';
   }
   const n=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length;
-  const e=document.getElementById('revN');e.hidden=!n;e.textContent=n;
+  const e=document.getElementById('revN');e.hidden=!n;e.textContent=n;renderSide();
 }
 function render(){renderWeeks();renderKpis();renderList();for(const [k,v] of [['tSem','sem'],['tRev','rev'],['tDis','dis'],['tAdm','adm']])document.getElementById(k).setAttribute('aria-pressed',view===v)}
 function patchRow(id){const el=document.querySelector(`.row[data-id="${id}"]`);if(!el||el.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select'))return;el.outerHTML=rowHtml(BYID[id],view!=='sem');}
