@@ -212,6 +212,18 @@ button{cursor:pointer}
 .lpr{background:#2a1716;color:#ff8a80;border-top:1px solid var(--line)}.lpr span{color:#d9a19c}
 .rsteps{margin:8px 0 10px;padding-left:20px;font-size:14px;color:var(--mute)}.rsteps b{color:var(--ink);font-weight:600}
 .rf label.rck{display:flex!important;flex-direction:row!important;grid-template-columns:none!important;align-items:center;gap:6px;align-self:end;min-height:40px;color:var(--ink)!important}.rck input{width:18px;height:18px;accent-color:var(--y)}
+.dacc>button{display:grid;grid-template-columns:14px minmax(0,1fr) minmax(80px,220px) auto;gap:12px}
+.dacc>button span{margin-left:0!important}.dacc .dn2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)!important;font-size:16px!important;font-weight:600!important;text-align:left}.dacc .dst{text-align:right}
+.dbar{display:block;align-self:center;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.dbar em{display:block;height:100%;background:var(--g)}
+.dst{font-size:13px;font-weight:400;color:var(--mute);white-space:nowrap}.dst b{font-size:14px}
+.dacc .accb{gap:0!important;padding:0 16px 12px}
+.as{display:grid;grid-template-columns:12px minmax(0,1fr) 70px 70px 90px 80px;gap:10px;align-items:center;padding:9px 6px;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+.as:hover{background:#1a1d21}.as.ah{cursor:default;font-size:12px;color:var(--mute);border-top:0}.as.ah:hover{background:none}
+.as>b{width:10px;height:10px;border-radius:50%;border:1.5px solid #555b63}.as>b.ok{background:var(--g);border-color:var(--g)}.as.ah>b{border:0}
+.as .an small{font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.as .num{text-align:right}
+@media(max-width:700px){.dacc>button{grid-template-columns:14px minmax(0,1fr) auto}.dbar{display:none}
+ .as{grid-template-columns:10px minmax(0,1fr) 46px 52px;gap:8px}.as>span:nth-child(4),.as>span:nth-child(6){display:none}}
 .lsub{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px}
 .scol{display:none;margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1;color:var(--ink)}
 .snav button{position:relative}
@@ -650,8 +662,13 @@ function renderList(){
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
   }else if(view==='bizu'){L.innerHTML=bizuHtml();
   }else{
-    L.innerHTML=`<div class="lh">Desempenho por matéria<span>Concluídos · tempo · acerto nas revisões</span></div><div class="dis">`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';const dn=its.filter(i=>st(i.id).st===2).length;const sec=its.reduce((s,i)=>s+(st(i.id).sec||0),0);
-      return `<div class="dr"><span>${esc(n)}</span><i style="--w:${pct(dn,its.length)}%"></i><span class="num">${dn}/${its.length}</span><span class="num">${hm(sec)}</span><span class="num">${(()=>{let q=0,a=0;for(const i of its)for(const r of (st(i.id).rh||[])){q+=r.q;a+=r.a}return q?pct(a,q)+'%':'–'})()}</span></div>`}).join('')+'</div>';
+    const cor=p=>p==null?'var(--mute)':p>=.8?'#57c47b':p>=.6?'#f5c400':'#ff7b72';
+    L.innerHTML=`<div class="lh">Desempenho por matéria<span>Toque na matéria para ver o desempenho de cada assunto (atividade + revisões).</span></div>`+DISC.map((n,di)=>{const its=ITEMS.filter(i=>i.d===di&&!i.x);if(!its.length)return '';
+      let dn=0,sec=0,q=0,a=0;const rows=its.map(i=>{const x=st(i.id),[qq,aa]=qa(i.id);if(x.st===2)dn++;sec+=x.sec||0;q+=qq;a+=aa;const p=qq?aa/qq:null;
+        return `<div class="as" data-go="${i.id}"><b class="${x.st===2?'ok':''}"></b><span class="an">${esc(i.a)}${x.st===2&&x.rv?` <small>R${Math.min(x.rv,4)}</small>`:''}</span><span class="num">${qq||'–'}</span><span class="num">${qq?aa:'–'}</span><span class="num" style="color:${cor(p)};font-weight:700">${p==null?'–':Math.round(p*100)+'%'}</span><span class="num">${x.sec?hm(x.sec):'–'}</span></div>`}).join('');
+      const p=q?a/q:null;
+      return `<div class="acc dacc" data-acc><button type="button"><i>›</i><span class="dn2">${esc(n)}</span><span class="dbar"><em style="width:${pct(dn,its.length)}%"></em></span><span class="dst">${dn}/${its.length} · ${hm(sec)} · <b style="color:${cor(p)}">${p==null?'–':Math.round(p*100)+'%'}</b></span></button>
+      <div class="accb"><div class="as ah"><b></b><span class="an">Assunto</span><span class="num">Questões</span><span class="num">Acertos</span><span class="num">Desempenho</span><span class="num">Tempo</span></div>${rows}</div></div>`}).join('');
   }
   const n=revCount();
   const e=document.getElementById('revN');e.hidden=!n;e.textContent=n;renderSide();
