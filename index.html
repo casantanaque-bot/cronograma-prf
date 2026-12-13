@@ -86,10 +86,11 @@ button{cursor:pointer}
     <button class="ib" id="reset" aria-label="Zerar e salvar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
     <div class="clock num" id="clock">00:00:00<small id="clockLbl">Cronômetro</small></div>
     <div class="now" id="now"><b>Nenhum assunto selecionado</b>Toque em ▶ ao lado de um assunto para contar o tempo nele.</div>
+    <details class="mais"><summary aria-label="Mais opções">⋯</summary><div class="menu">
     <span class="sync" id="sync">Carregando…</span>
     <button class="bk" id="login" hidden>Entrar com Google</button>
     <button class="bk" id="exp">Salvar backup</button>
-    <label class="bk">Restaurar backup<input type="file" id="imp" accept=".json,application/json" hidden></label>
+    <label class="bk">Restaurar backup<input type="file" id="imp" accept=".json,application/json" hidden></label></div></details>
   </div>
 </header>
 
@@ -126,37 +127,47 @@ button{cursor:pointer}
 
 
 <style>
-.painel{display:grid;grid-template-columns:minmax(0,1fr) 220px 220px;gap:12px;margin:6px 0 14px}
+.painel{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;margin:6px 0 14px}
 .pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
 .pmeta .ph{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-.pmeta .ph b{color:#9be15d;font-weight:600}
+.pmeta .ph b{color:var(--y);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:2px;text-transform:uppercase}
 .pmeta h3{margin:6px 0 10px;font:600 30px/1.1 "Barlow Condensed",sans-serif;color:var(--mute)}
 .pmeta h3 strong{color:var(--ink)}
-.pbar{height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
-.pbar i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#7cc242,#c4e538);border-radius:6px}
+.pbar{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+.pbar i{display:block;height:100%;width:var(--w);background:repeating-linear-gradient(90deg,var(--y) 0 18px,#d9ad00 18px 22px)}
 .psub{font-size:13px;color:var(--mute);margin:10px 0 14px}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.tile{border-radius:12px;padding:10px 12px 14px;color:#fff;position:relative;overflow:hidden;min-height:96px}
-.tile span{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;background:rgba(0,0,0,.18);border-radius:8px;padding:6px 8px}
-.tile span svg{width:16px;height:16px}
-.tile b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;margin-top:14px;letter-spacing:.3px}
-.t1{background:linear-gradient(135deg,#1f5fbf,#2f9be8)}.t2{background:linear-gradient(135deg,#3f9b2f,#9bd43a)}
-.t3{background:linear-gradient(135deg,#d9480f,#f59f2a)}.t4{background:linear-gradient(135deg,#d99e00,#f5c400);color:#1b1600}
-.pnext,.pstreak{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
-.pnext .ph,.pstreak .ph{align-self:stretch;text-align:left;font-size:14px;font-weight:600}
-.pnext .ph small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.orb{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;margin:8px 0 2px;box-shadow:0 0 0 8px rgba(255,255,255,.04),0 0 0 16px rgba(255,255,255,.025)}
-.orb svg{width:28px;height:28px}
-.orb.lock{background:#3a4152;color:#cfd3da}.orb.open{background:#2f7d3a;color:#fff}
-.orb.fire{background:radial-gradient(circle at 50% 40%,#ffb27a,#ef6c2a);color:#fff;box-shadow:0 0 0 8px rgba(239,108,42,.12),0 0 0 16px rgba(239,108,42,.06)}
-.pnext b,.pstreak b{font-size:16px}
-.pnext button{width:100%;margin-top:auto;border:1px solid var(--line);background:none;border-radius:10px;min-height:38px;font-weight:600;color:var(--ink)}
-.pstreak p{margin:0;font-size:13px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border-radius:12px;padding:12px 14px;background:#0f1c33;border:1px solid var(--line);border-left:4px solid var(--c);display:flex;gap:12px;align-items:center}
+.tile .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.tile .ic svg{width:20px;height:20px}
+.tile span{display:block;font-size:13px;color:var(--mute)}
+.tile b{display:block;font:700 28px/1.05 "Barlow Condensed",sans-serif;color:var(--ink)}
+.tile small{display:block;font-size:12px;color:var(--mute)}
+.t1{--c:#f5c400}.t2{--c:#5b93f0}.t3{--c:#57c47b}
+.pstreak{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.pstreak .ph{align-self:stretch;text-align:left;font-size:14px;font-weight:600}
+.orb{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:6px 0 2px;background:#12213a;color:var(--y);border:2px solid var(--y);box-shadow:0 0 0 7px rgba(245,196,0,.08)}
+.orb svg{width:26px;height:26px}
+.pstreak b{font-size:16px}.pstreak p{margin:0;font-size:13px;color:var(--mute)}
 .dots{display:flex;gap:6px;margin-top:6px}.dots div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute)}
-.dots i{width:16px;height:16px;border-radius:50%;border:1.5px solid #4a5160;display:grid;place-items:center;font-style:normal;font-size:10px}
-.dots i.on{background:#eceae4;border-color:#eceae4;color:#111}.dots i.hj{border-color:#eceae4}.dots div.hj{color:var(--ink);font-weight:700}
-@media(max-width:1100px){.painel{grid-template-columns:1fr 1fr}.pmeta{grid-column:1/-1}}
-@media(max-width:700px){.tiles{grid-template-columns:1fr 1fr}.tile b{font-size:26px}.painel{grid-template-columns:1fr 1fr;gap:10px}.pcard{padding:14px}}
+.dots i{width:16px;height:16px;border-radius:4px;border:1.5px solid #3a4a66;display:grid;place-items:center;font-style:normal;font-size:10px}
+.dots i.on{background:var(--y);border-color:var(--y);color:#111}.dots i.hj{border-color:var(--ink)}.dots div.hj{color:var(--ink);font-weight:700}
+@media(max-width:900px){.painel{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}.tile b{font-size:24px}}
+@media(max-width:420px){.tile .ic{display:none}}
+/* barra do cronômetro mais fina */
+.bar{flex-wrap:nowrap;gap:10px;padding-block:6px}
+.seg button{min-height:32px;padding:4px 10px;font-size:14px}
+.ib{width:34px;height:34px}.ib svg{width:16px;height:16px}
+.clock{font-size:28px;display:flex;align-items:baseline;gap:8px}
+.clock small{display:inline;font-size:11px}
+.now{flex:1 1 auto;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now b{display:inline;font-size:13px;margin-right:6px}
+.top::after{height:3px}
+.mais{position:relative}.mais summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:8px;min-height:32px;padding:0 10px;display:flex;align-items:center;font-weight:700}
+.mais summary::-webkit-details-marker{display:none}
+.mais[open] .menu{display:flex}.menu{display:none;position:absolute;right:0;top:calc(100% + 6px);flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;z-index:9;min-width:190px}
+.menu .sync{padding:2px 4px}
+@media(max-width:700px){.bar{flex-wrap:wrap;row-gap:2px;column-gap:6px}.now{order:9;flex-basis:100%;font-size:11px}.clock{font-size:23px}.clock small{display:none}.seg button{padding:3px 7px;font-size:13px;min-height:30px}.ib{width:32px;height:32px}.mais summary{min-height:30px;padding:0 8px}.mais{margin-left:auto}}
 </style>
 <style>
 .list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:40px}
@@ -390,14 +401,12 @@ function renderPainel(){
   el.innerHTML=`<div class="pcard pmeta"><div class="ph"><b>${esc(wName(w))}</b><span>${ini?'Início em '+MES(ini):'Começa quando você registrar o primeiro estudo'}</span></div>
   <h3><strong>${dn}</strong> / ${main.length} atividades</h3><div class="pbar"><i style="--w:${pct(dn,main.length)}%"></i></div>
   <div class="psub">${main.length-dn} atividades pendentes | ${revs} revis${revs===1?'ão':'ões'} para hoje | ${exDn}/${extra.length} teste e simulado | ${disc} disciplinas</div>
-  <div class="tiles"><div class="tile t1"><span>Desempenho atingido ${IC.star}</span><b>${q?(a/q*100).toFixed(1).replace('.',','):'–'}${q?'%':''}</b></div>
-  <div class="tile t2"><span>Horas estudadas ${IC.clock}</span><b>${hmTxt(sec)}</b></div>
-  <div class="tile t3"><span>Questões resolvidas ${IC.chk}</span><b>${q}</b></div>
-  <div class="tile t4"><span>Média diária hora/estudo ${IC.hour}</span><b>${hmTxt(tot/span)}</b></div></div></div>
-  <div class="pcard pnext"><div class="ph">${nx?esc(wName(nx)):'Próxima meta'}<small>${nx?(prev?'Prevista para '+MES(prev):'Prevista para 7 dias após o início'):'Última meta da lista'}</small></div>
-  <div class="orb ${done?'open':'lock'}">${done?IC.open:IC.lock}</div><b>${done?'Liberada':'Bloqueada'}</b>
-  ${!done&&ini&&nx?'<button id="adiar" type="button">Adiar meta</button>':''}</div>
-  <div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb fire">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>De estudo consecutivos</p><div class="dots">${dots}</div></div>`;
+  <div class="tiles"><div class="tile t1"><div class="ic">${IC.star}</div><div><span>Desempenho da meta</span><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><small>${a} acertos de ${q}</small></div></div>
+  <div class="tile t2"><div class="ic">${IC.chk}</div><div><span>Questões resolvidas</span><b>${q}</b><small>total da meta</small></div></div>
+  <div class="tile t3"><div class="ic">${IC.clock}</div><div><span>Horas de estudo</span><b>${hmTxt(sec)}</b><small>total da meta</small></div></div></div></div>
+  <div class="pcard pstreak"><div class="ph">Sequência de estudos</div><div class="orb">${IC.fire}</div><b>${streak} ${streak===1?'dia':'dias'}</b><p>de estudo consecutivos</p><div class="dots">${dots}</div></div>`;
+}
+function _unused(){
   const b=document.getElementById('adiar');if(b)b.onclick=()=>{M.adi[w]=(M.adi[w]||0)+1;mSave();renderPainel();toast('Meta adiada para '+MES(addDays(ini,7+M.adi[w])))};
 }
 function renderKpis(){
