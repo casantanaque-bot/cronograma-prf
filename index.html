@@ -205,6 +205,23 @@ button{cursor:pointer}
 .side{}#sideTop{flex:none}.sbot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:6px}
 .sbot .bk{width:100%;justify-content:flex-start;min-height:36px}.sbot .sync{padding:0 4px}
 .mais{display:none!important}
+.scol{display:none;margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1;color:var(--ink)}
+.snav button{position:relative}
+@media(min-width:1000px){
+ .scol{display:grid;place-items:center}
+ .side{transition:width .2s}
+ body{transition:padding-left .2s}
+ body.sc{padding-left:68px}
+ .sc .side{width:68px;padding:12px 8px}
+ .sc .sbrand{flex-direction:column;gap:10px;font-size:0;padding:2px 0 10px}.sc .sbrand em{display:none}.sc .scol{margin:0}
+ .sc .suser{justify-content:center;padding:6px;border:0;background:none}.sc .suser>div{display:none}
+ .sc .sperf,.sc .swk,.sc .sbot{display:none}
+ .sc .snav button{font-size:0;justify-content:center;padding:11px 0}
+ .sc .snav button svg{width:21px;height:21px}
+ .sc .snav button em{position:absolute;top:3px;right:6px;font-size:10px;padding:0 4px;margin:0}
+ .sc .snav button em[style]{display:none}
+}
+
 /* ---------- alertas, PDFs e Bizu ---------- */
 .alr{display:grid;gap:10px;padding:14px 16px 18px}
 .alc{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:#1a1d21;border:1px solid var(--line);border-left:4px solid var(--c,#ff7b72);border-radius:12px;padding:12px 14px}
@@ -548,7 +565,7 @@ function renderSide(){
   const u=CTX.user,nm=u.displayName||(u.email||'').split('@')[0],ini=(nm.split(/\s+/).map(s=>s[0]).join('').slice(0,2)||'?').toUpperCase();
   const t=today(),nrev=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=t}).length,nal=alertas().length,cw=curWeek();
   const cur=k=>`aria-current="${view===k&&!(k==='sem'&&week!==cw)}"`;
-  el.innerHTML=`<div class="sbrand">${SI.shield}Cronograma <em>PRF</em><button class="sclose" data-nav="close" aria-label="Fechar menu">✕</button></div>
+  el.innerHTML=`<div class="sbrand">${SI.shield}Cronograma <em>PRF</em><button class="sclose" data-nav="close" aria-label="Fechar menu">✕</button><button class="scol" data-nav="col" aria-label="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}" title="${document.body.classList.contains('sc')?'Expandir menu':'Minimizar menu'}">${document.body.classList.contains('sc')?'»':'«'}</button></div>
   <div class="suser"><i>${esc(ini)}</i><div style="min-width:0"><b>${esc(nm)}</b><span>${esc(u.email||'')}</span></div></div>
   <div class="sperf"><small>Desempenho total</small><b>${q?(a/q*100).toFixed(1).replace('.',',')+'%':'–'}</b><span>${a} acertos de ${q} questões</span>
    <div class="sg"><div><strong>${hmTxt(sec)}</strong>estudadas</div><div><strong>${dn}/${tot}</strong>atividades</div></div></div>
@@ -564,13 +581,16 @@ function renderSide(){
    <button data-nav="bizu" ${cur('bizu')}>${SI.bizu}Bizu</button>
    ${CTX.isAdmin?`<hr><button data-nav="adm" ${cur('adm')}>${SI.adm}Administração</button>`:''}
   </nav>`;
+  el.querySelectorAll('.snav button').forEach(b=>{if(!b.title)b.title=b.textContent.replace(/\d+$/,'').trim()});
 }
+try{if(localStorage.getItem('prf-side-min'))document.body.classList.add('sc')}catch(e){}
 function sideOpen(o){document.getElementById('side').classList.toggle('open',o);document.getElementById('sdim').hidden=!o}
 document.getElementById('hb').onclick=()=>sideOpen(true);document.getElementById('sdim').onclick=()=>sideOpen(false);
 document.getElementById('side').addEventListener('click',e=>{
   const w=e.target.closest('[data-w]');if(w){week=+w.dataset.w;view='sem';open=null;sideOpen(false);render();scrollTo({top:0});return}
   const b=e.target.closest('[data-nav]');if(!b)return;const n=b.dataset.nav;
   if(n==='close'){sideOpen(false);return}
+  if(n==='col'){const c=!document.body.classList.contains('sc');document.body.classList.toggle('sc',c);try{localStorage.setItem('prf-side-min',c?'1':'')}catch(e){}renderSide();return}
   if(n==='wk'){wkOpen=!wkOpen;renderSide();return}
   if(n==='meta'){week=curWeek();view='sem'}else view=n;open=null;sideOpen(false);render();scrollTo({top:0});
 });
