@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0a0f18">
+<meta name="theme-color" content="#111315">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cronograma PRF</title>
 <meta name="description" content="App de estudos com cronograma semanal de 10 semanas para concurso, com cronômetro e Pomodoro no topo. A pessoa escolhe a semana, dá play em um assunto para contar o tempo, marca questões, acertos e conclusão, e acompanha revisões de 24 horas, 7 e 30 dias. Visual escuro de rodovia à noite, com amarelo de faixa e azul de placa. Parecido com um planner de estudos ou ciclo de estudos.">
@@ -138,7 +138,7 @@ button{cursor:pointer}
 .pbar i{display:block;height:100%;width:var(--w);background:repeating-linear-gradient(90deg,var(--y) 0 18px,#d9ad00 18px 22px)}
 .psub{font-size:13px;color:var(--mute);margin:10px 0 14px}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tile{border-radius:12px;padding:12px 14px;background:#0f1c33;border:1px solid var(--line);border-left:4px solid var(--c);display:flex;gap:12px;align-items:center}
+.tile{border-radius:12px;padding:12px 14px;background:#191c20;border:1px solid var(--line);border-left:4px solid var(--c);display:flex;gap:12px;align-items:center}
 .tile .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
 .tile .ic svg{width:20px;height:20px}
 .tile span{display:block;font-size:13px;color:var(--mute)}
@@ -147,11 +147,11 @@ button{cursor:pointer}
 .t1{--c:#f5c400}.t2{--c:#5b93f0}.t3{--c:#57c47b}
 .pstreak{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .pstreak .ph{align-self:stretch;text-align:left;font-size:14px;font-weight:600}
-.orb{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:6px 0 2px;background:#12213a;color:var(--y);border:2px solid var(--y);box-shadow:0 0 0 7px rgba(245,196,0,.08)}
+.orb{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;margin:6px 0 2px;background:#191c20;color:var(--y);border:2px solid var(--y);box-shadow:0 0 0 7px rgba(245,196,0,.08)}
 .orb svg{width:26px;height:26px}
 .pstreak b{font-size:16px}.pstreak p{margin:0;font-size:13px;color:var(--mute)}
 .dots{display:flex;gap:6px;margin-top:6px}.dots div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--mute)}
-.dots i{width:16px;height:16px;border-radius:4px;border:1.5px solid #3a4a66;display:grid;place-items:center;font-style:normal;font-size:10px}
+.dots i{width:16px;height:16px;border-radius:4px;border:1.5px solid #4a4f57;display:grid;place-items:center;font-style:normal;font-size:10px}
 .dots i.on{background:var(--y);border-color:var(--y);color:#111}.dots i.hj{border-color:var(--ink)}.dots div.hj{color:var(--ink);font-weight:700}
 @media(max-width:900px){.painel{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr 1fr}.tile{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}.tile b{font-size:24px}}
 @media(max-width:420px){.tile .ic{display:none}}
@@ -635,8 +635,8 @@ function go(){
 
 <style>
 /* ===== Visual com fotos PRF ===== */
-:root,:root[data-theme]{color-scheme:dark;--bg:#0c1729;--panel:#13223b;--line:#263a5c}
-body{background:linear-gradient(180deg,#0a1222 0%,#0f1d35 40%,#12213a 100%) fixed;background-color:#0c1729}
+:root,:root[data-theme]{color-scheme:dark;--bg:#131619;--panel:#202429;--line:#353a41}
+body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixed;background-color:#131619}
 .gate{color-scheme:dark;background:#06090f;color:var(--ink);overflow:hidden;place-items:center;padding:70px 16px max(28px,env(safe-area-inset-bottom))}
 @media (min-width:860px){.gate{place-items:center;padding:40px 6vw}}
 .gate::before{z-index:3}
@@ -658,8 +658,8 @@ body{background:linear-gradient(180deg,#0a1222 0%,#0f1d35 40%,#12213a 100%) fixe
 .card::before{content:"";position:absolute;left:26px;right:26px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#f5c400,#1f5fbf)}
 @media (prefers-reduced-motion:reduce){.gbg i:first-child,.hbg i:first-child{opacity:1}}
 
-.top{color-scheme:dark;color:var(--ink);background:linear-gradient(90deg,#0a0f18,#12213a);border-bottom-color:#22324d}
-.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;min-height:clamp(150px,24vw,250px);color-scheme:dark;color:#fff;display:flex;align-items:flex-end;background:#0a0f18}
+.top{color-scheme:dark;color:var(--ink);background:linear-gradient(90deg,#111315,#1e2226);border-bottom-color:#2c3036}
+.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;min-height:clamp(150px,24vw,250px);color-scheme:dark;color:#fff;display:flex;align-items:flex-end;background:#111315}
 .hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,9,15,.88) 0%,rgba(6,9,15,.5) 45%,rgba(6,9,15,.05) 100%)}
 .htxt{position:relative;z-index:1;padding:20px clamp(16px,3vw,32px)}
 .htxt small{display:block;font:700 12px/1 "Barlow Condensed",sans-serif;letter-spacing:3px;color:#f5c400;text-transform:uppercase;margin-bottom:8px}
