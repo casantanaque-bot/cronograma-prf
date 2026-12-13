@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#0a0f18">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cronograma PRF</title>
 <meta name="description" content="App de estudos com cronograma semanal de 10 semanas para concurso, com cronômetro e Pomodoro no topo. A pessoa escolhe a semana, dá play em um assunto para contar o tempo, marca questões, acertos e conclusão, e acompanha revisões de 24 horas, 7 e 30 dias. Visual escuro de rodovia à noite, com amarelo de faixa e azul de placa. Parecido com um planner de estudos ou ciclo de estudos.">
@@ -62,8 +63,10 @@ button{cursor:pointer}
 .glocal{margin-top:18px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <div class="gate" id="gate">
+<div class="gbg" aria-hidden="true"><i style="background-image:url(img/login-esp1.jpg)"></i><i style="background-image:url(img/login-anprf.jpg)"></i><i style="background-image:url(img/login-noe.jpg)"></i><i style="background-image:url(img/login-esp2.jpg)"></i></div><div class="gbrand">Polícia Rodoviária Federal<span>Rumo à ANPRF</span></div>
   <div class="card">
-    <h1>Cronograma PRF</h1>
+    <h1>Cronograma <em>PRF</em></h1>
+    <p class="gsub">Seu plano de estudos até a aprovação.</p>
     <p id="gmsg">Carregando…</p>
     <button class="gbtn" id="gbtn" hidden><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.8l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.2 30 2 24 2 15.4 2 7.9 6.9 4.3 14.2l7.3 5.7c1.7-5.2 6.6-9.1 12.4-9.1z"/></svg>Entrar com Google</button>
     <div class="gerr" id="gerr"></div>
@@ -110,6 +113,7 @@ button{cursor:pointer}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 <main class="wrap">
+  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(img/hero-moto.jpg)"></i><i style="background-image:url(img/hero-anprf.jpg)"></i><i style="background-image:url(img/hero-esp1.jpg)"></i><i style="background-image:url(img/hero-truck.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
   <nav class="weeks" id="weeks" aria-label="Cronogramas"></nav>
   <div class="tabs" role="group" aria-label="Visão">
     <button id="tSem" aria-pressed="true">Cronograma da semana</button>
@@ -541,5 +545,40 @@ function go(){
 }
 })();
 </script>
+
+<style>
+/* ===== Visual com fotos PRF ===== */
+.gate{color-scheme:dark;background:#06090f;color:var(--ink);overflow:hidden;place-items:end center;padding:20px 16px max(28px,env(safe-area-inset-bottom))}
+@media (min-width:860px){.gate{place-items:center end;padding:40px 6vw}}
+.gate::before{z-index:3}
+.gbg,.hbg{position:absolute;inset:0}
+.gbg i,.hbg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:fadeSlide 28s infinite}
+.gbg i:nth-child(1),.hbg i:nth-child(1){animation-delay:0s}
+.gbg i:nth-child(2),.hbg i:nth-child(2){animation-delay:7s}
+.gbg i:nth-child(3),.hbg i:nth-child(3){animation-delay:14s}
+.gbg i:nth-child(4),.hbg i:nth-child(4){animation-delay:21s}
+@keyframes fadeSlide{0%{opacity:0;transform:scale(1.06)}4%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0}}
+.gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,15,.15) 0%,rgba(6,9,15,.35) 45%,rgba(6,9,15,.92) 100%)}
+@media (min-width:860px){.gbg::after{background:linear-gradient(90deg,rgba(6,9,15,.05) 0%,rgba(6,9,15,.35) 50%,rgba(6,9,15,.9) 100%)}}
+.gbrand{position:absolute;z-index:2;left:max(20px,4vw);top:28px;font:700 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#f5c400;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.gbrand span{display:block;color:#fff;font-size:12px;letter-spacing:2px;opacity:.85}
+.card{position:relative;z-index:2;background:rgba(14,19,28,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h1{color:#fff}
+.card h1 em{font-style:normal;color:#f5c400}
+.card .gsub{color:#c9ccd2;font-size:15px;margin:0 0 18px}
+.card::before{content:"";position:absolute;left:26px;right:26px;top:0;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#f5c400,#1f5fbf)}
+@media (prefers-reduced-motion:reduce){.gbg i:first-child,.hbg i:first-child{opacity:1}}
+
+.top{color-scheme:dark;color:var(--ink);background:linear-gradient(90deg,#0a0f18,#12213a);border-bottom-color:#22324d}
+.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;min-height:clamp(150px,24vw,250px);color-scheme:dark;color:#fff;display:flex;align-items:flex-end;background:#0a0f18}
+.hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,9,15,.88) 0%,rgba(6,9,15,.5) 45%,rgba(6,9,15,.05) 100%)}
+.htxt{position:relative;z-index:1;padding:20px clamp(16px,3vw,32px)}
+.htxt small{display:block;font:700 12px/1 "Barlow Condensed",sans-serif;letter-spacing:3px;color:#f5c400;text-transform:uppercase;margin-bottom:8px}
+.htxt h2{margin:0;font:700 clamp(28px,4.4vw,46px)/1 "Barlow Condensed",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.htxt p{margin:6px 0 0;color:#d6d9de;font-size:15px;max-width:440px}
+@media (max-width:640px){.hbg::after{background:linear-gradient(180deg,rgba(6,9,15,.35) 0%,rgba(6,9,15,.85) 100%)}}
+@media (min-width:860px){.gbg i{background-position:30% center}}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#f5c400 0 28px,transparent 28px 48px);z-index:1}
+</style>
 </body>
 </html>
