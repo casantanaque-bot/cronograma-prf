@@ -117,7 +117,7 @@ button{cursor:pointer}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 <main class="wrap">
-  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-moto.jpg)"></i><i style="background-image:url(hero-anprf2.jpg)"></i><i style="background-image:url(hero-pickup.jpg)"></i><i style="background-image:url(hero-truck.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
+  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-viatura.jpg)"></i><i style="background-image:url(hero-brasao.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
   <nav class="weeks" id="weeks" aria-label="Cronogramas"></nav>
   <div class="tabs" role="group" aria-label="Visão">
     <button id="tSem" aria-pressed="true">Cronograma da semana</button>
@@ -778,10 +778,13 @@ body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixe
 .gate::before{z-index:3}
 .gbg,.hbg{position:absolute;inset:0}
 .gbg i,.hbg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:fadeSlide 28s infinite}
-.gbg i:nth-child(1),.hbg i:nth-child(1){animation-delay:0s}
-.gbg i:nth-child(2),.hbg i:nth-child(2){animation-delay:7s}
-.gbg i:nth-child(3),.hbg i:nth-child(3){animation-delay:14s}
-.gbg i:nth-child(4),.hbg i:nth-child(4){animation-delay:21s}
+.gbg i:nth-child(1){animation-delay:0s}.hbg i{animation:fadeHero 16s infinite}.hbg i:nth-child(2){animation-delay:8s}
+@keyframes fadeHero{0%{opacity:0}6%{opacity:1}50%{opacity:1}56%{opacity:0}100%{opacity:0}}
+.htxt,.hbg::after{animation:fadeHero 16s infinite}
+@media (prefers-reduced-motion:reduce){.htxt,.hbg::after{opacity:1}}
+.gbg i:nth-child(2){animation-delay:7s}
+.gbg i:nth-child(3){animation-delay:14s}
+.gbg i:nth-child(4){animation-delay:21s}
 @keyframes fadeSlide{0%{opacity:0;transform:scale(1.06)}4%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0}}
 .gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,15,.15) 0%,rgba(6,9,15,.35) 45%,rgba(6,9,15,.92) 100%)}
 @media (min-width:860px){.gbg::after{background:radial-gradient(ellipse at center,rgba(6,9,15,.7) 0%,rgba(6,9,15,.35) 45%,rgba(6,9,15,.55) 100%)}}
@@ -795,7 +798,7 @@ body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixe
 @media (prefers-reduced-motion:reduce){.gbg i:first-child,.hbg i:first-child{opacity:1}}
 
 .top{color-scheme:dark;color:var(--ink);background:linear-gradient(90deg,#111315,#1e2226);border-bottom-color:#2c3036}
-.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;min-height:clamp(150px,24vw,250px);color-scheme:dark;color:#fff;display:flex;align-items:flex-end;background:#111315}
+.hero{position:relative;margin-top:16px;border-radius:16px;overflow:hidden;min-height:clamp(130px,13vw,230px);color-scheme:dark;color:#fff;display:flex;align-items:flex-end;background:#111315}
 .hbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,9,15,.88) 0%,rgba(6,9,15,.5) 45%,rgba(6,9,15,.05) 100%)}
 .htxt{position:relative;z-index:1;padding:20px clamp(16px,3vw,32px)}
 .htxt small{display:block;font:700 12px/1 "Barlow Condensed",sans-serif;letter-spacing:3px;color:#f5c400;text-transform:uppercase;margin-bottom:8px}
