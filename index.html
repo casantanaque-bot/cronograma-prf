@@ -63,7 +63,7 @@ button{cursor:pointer}
 .glocal{margin-top:18px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <div class="gate" id="gate">
-<div class="gbg" aria-hidden="true"><i style="background-image:url(login-esp1.jpg)"></i><i style="background-image:url(login-anprf.jpg)"></i><i style="background-image:url(login-noe.jpg)"></i><i style="background-image:url(login-esp2.jpg)"></i></div><div class="gbrand">Polícia Rodoviária Federal<span>Rumo à ANPRF</span></div>
+<div class="gbg" aria-hidden="true"><i style="background-image:url(login-agentes.jpg)"></i><i style="background-image:url(login-anprf2.jpg)"></i><i style="background-image:url(login-pickup.jpg)"></i><i style="background-image:url(login-esp1.jpg)"></i></div><div class="gbrand">Polícia Rodoviária Federal<span>Rumo à ANPRF</span></div>
   <div class="card">
     <h1>Cronograma <em>PRF</em></h1>
     <p class="gsub">Seu plano de estudos até a aprovação.</p>
@@ -113,7 +113,7 @@ button{cursor:pointer}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 <main class="wrap">
-  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-moto.jpg)"></i><i style="background-image:url(hero-anprf.jpg)"></i><i style="background-image:url(hero-esp1.jpg)"></i><i style="background-image:url(hero-truck.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
+  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-moto.jpg)"></i><i style="background-image:url(hero-anprf2.jpg)"></i><i style="background-image:url(hero-pickup.jpg)"></i><i style="background-image:url(hero-truck.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
   <nav class="weeks" id="weeks" aria-label="Cronogramas"></nav>
   <div class="tabs" role="group" aria-label="Visão">
     <button id="tSem" aria-pressed="true">Cronograma da semana</button>
@@ -548,8 +548,10 @@ function go(){
 
 <style>
 /* ===== Visual com fotos PRF ===== */
-.gate{color-scheme:dark;background:#06090f;color:var(--ink);overflow:hidden;place-items:end center;padding:20px 16px max(28px,env(safe-area-inset-bottom))}
-@media (min-width:860px){.gate{place-items:center end;padding:40px 6vw}}
+:root,:root[data-theme]{color-scheme:dark;--bg:#0c1729;--panel:#13223b;--line:#263a5c}
+body{background:linear-gradient(180deg,#0a1222 0%,#0f1d35 40%,#12213a 100%) fixed;background-color:#0c1729}
+.gate{color-scheme:dark;background:#06090f;color:var(--ink);overflow:hidden;place-items:center;padding:70px 16px max(28px,env(safe-area-inset-bottom))}
+@media (min-width:860px){.gate{place-items:center;padding:40px 6vw}}
 .gate::before{z-index:3}
 .gbg,.hbg{position:absolute;inset:0}
 .gbg i,.hbg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:fadeSlide 28s infinite}
@@ -559,8 +561,8 @@ function go(){
 .gbg i:nth-child(4),.hbg i:nth-child(4){animation-delay:21s}
 @keyframes fadeSlide{0%{opacity:0;transform:scale(1.06)}4%{opacity:1}25%{opacity:1}30%{opacity:0;transform:scale(1)}100%{opacity:0}}
 .gbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,9,15,.15) 0%,rgba(6,9,15,.35) 45%,rgba(6,9,15,.92) 100%)}
-@media (min-width:860px){.gbg::after{background:linear-gradient(90deg,rgba(6,9,15,.05) 0%,rgba(6,9,15,.35) 50%,rgba(6,9,15,.9) 100%)}}
-.gbrand{position:absolute;z-index:2;left:max(20px,4vw);top:28px;font:700 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#f5c400;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+@media (min-width:860px){.gbg::after{background:radial-gradient(ellipse at center,rgba(6,9,15,.7) 0%,rgba(6,9,15,.35) 45%,rgba(6,9,15,.55) 100%)}}
+.gbrand{position:absolute;z-index:2;left:0;right:0;text-align:center;top:28px;font:700 15px/1.2 "Barlow Condensed",sans-serif;letter-spacing:3px;text-transform:uppercase;color:#f5c400;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .gbrand span{display:block;color:#fff;font-size:12px;letter-spacing:2px;opacity:.85}
 .card{position:relative;z-index:2;background:rgba(14,19,28,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .card h1{color:#fff}
@@ -577,7 +579,6 @@ function go(){
 .htxt h2{margin:0;font:700 clamp(28px,4.4vw,46px)/1 "Barlow Condensed",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .htxt p{margin:6px 0 0;color:#d6d9de;font-size:15px;max-width:440px}
 @media (max-width:640px){.hbg::after{background:linear-gradient(180deg,rgba(6,9,15,.35) 0%,rgba(6,9,15,.85) 100%)}}
-@media (min-width:860px){.gbg i{background-position:30% center}}
 .hbg i:only-child{opacity:1;animation:none;background-position:center 40%}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#f5c400 0 28px,transparent 28px 48px);z-index:1}
 </style>
