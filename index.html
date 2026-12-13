@@ -63,7 +63,7 @@ button{cursor:pointer}
 .glocal{margin-top:18px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <div class="gate" id="gate">
-<div class="gbg" aria-hidden="true"><i style="background-image:url(img/login-esp1.jpg)"></i><i style="background-image:url(img/login-anprf.jpg)"></i><i style="background-image:url(img/login-noe.jpg)"></i><i style="background-image:url(img/login-esp2.jpg)"></i></div><div class="gbrand">Polícia Rodoviária Federal<span>Rumo à ANPRF</span></div>
+<div class="gbg" aria-hidden="true"><i style="background-image:url(login-esp1.jpg)"></i><i style="background-image:url(login-anprf.jpg)"></i><i style="background-image:url(login-noe.jpg)"></i><i style="background-image:url(login-esp2.jpg)"></i></div><div class="gbrand">Polícia Rodoviária Federal<span>Rumo à ANPRF</span></div>
   <div class="card">
     <h1>Cronograma <em>PRF</em></h1>
     <p class="gsub">Seu plano de estudos até a aprovação.</p>
@@ -113,7 +113,7 @@ button{cursor:pointer}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 <main class="wrap">
-  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(img/hero-moto.jpg)"></i><i style="background-image:url(img/hero-anprf.jpg)"></i><i style="background-image:url(img/hero-esp1.jpg)"></i><i style="background-image:url(img/hero-truck.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
+  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-moto.jpg)"></i><i style="background-image:url(hero-anprf.jpg)"></i><i style="background-image:url(hero-esp1.jpg)"></i><i style="background-image:url(hero-truck.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
   <nav class="weeks" id="weeks" aria-label="Cronogramas"></nav>
   <div class="tabs" role="group" aria-label="Visão">
     <button id="tSem" aria-pressed="true">Cronograma da semana</button>
@@ -578,6 +578,7 @@ function go(){
 .htxt p{margin:6px 0 0;color:#d6d9de;font-size:15px;max-width:440px}
 @media (max-width:640px){.hbg::after{background:linear-gradient(180deg,rgba(6,9,15,.35) 0%,rgba(6,9,15,.85) 100%)}}
 @media (min-width:860px){.gbg i{background-position:30% center}}
+.hbg i:only-child{opacity:1;animation:none;background-position:center 40%}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#f5c400 0 28px,transparent 28px 48px);z-index:1}
 </style>
 </body>
