@@ -63,10 +63,11 @@ button{cursor:pointer}
 .glocal{margin-top:18px;background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <div class="gate" id="gate">
-<div class="gbg" aria-hidden="true"><i style="background-image:url(login-agentes.jpg)"></i><i style="background-image:url(login-anprf2.jpg)"></i><i style="background-image:url(login-pickup.jpg)"></i><i style="background-image:url(login-esp1.jpg)"></i></div><div class="gbrand">Polícia Rodoviária Federal<span>Rumo à ANPRF</span></div>
+<div class="gbg" aria-hidden="true"><i style="background-image:url(login-agentes.jpg)"></i><i style="background-image:url(login-anprf2.jpg)"></i><i style="background-image:url(login-pickup.jpg)"></i><i style="background-image:url(login-esp1.jpg)"></i></div>
   <div class="card">
-    <h1>Cronograma <em>PRF</em></h1>
-    <p class="gsub">Seu plano de estudos até a aprovação.</p>
+    <div class="gtag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>Bem-vindo</div>
+    <h1 id="gh1">Faça seu login</h1>
+    <p class="gsub">Cronograma <b>PRF</b> · acesso só para convidados</p>
     <p id="gmsg">Carregando…</p>
     <button class="gbtn" id="gbtn" hidden><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h11.8c-.5 2.8-2.1 5.1-4.4 6.7v5.6h7.1C42.7 36.8 45 31.2 45 24.5z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.6-5.3l-7.1-5.6c-2 1.3-4.5 2.1-7.5 2.1-5.8 0-10.7-3.9-12.4-9.1H4.3v5.7C7.9 41.1 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.1c-.4-1.3-.7-2.7-.7-4.1s.3-2.8.7-4.1v-5.7H4.3C2.8 17.2 2 20.5 2 24s.8 6.8 2.3 9.8l7.3-5.7z"/><path fill="#EA4335" d="M24 10.8c3.3 0 6.2 1.1 8.5 3.3l6.3-6.3C35 4.2 30 2 24 2 15.4 2 7.9 6.9 4.3 14.2l7.3 5.7c1.7-5.2 6.6-9.1 12.4-9.1z"/></svg>Entrar com Google</button>
     <div class="gerr" id="gerr"></div>
@@ -592,7 +593,7 @@ async function publishContent(fs,file){
 (function(){
 const $=id=>document.getElementById(id);
 const INAPP=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|musical_ly|TikTok|BytedanceWebview|Line\/|Snapchat|LinkedInApp|Twitter/i.test(navigator.userAgent);
-function show(st,msg){for(const id of ['gbtn','gin','gblock','gimp','gout'])$(id).hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg||'';
+function show(st,msg){for(const id of ['gbtn','gin','gblock','gimp','gout'])$(id).hidden=true;$('gate').hidden=false;$('gmsg').textContent=msg||'';if($('gh1'))$('gh1').textContent=st==='login'?'Faça seu login':st==='block'?'Acesso restrito':st==='import'?'Publicar conteúdo':'Cronograma PRF';
   if(st==='login'){if(INAPP)$('gin').hidden=false;else $('gbtn').hidden=false}
   if(st==='block'){$('gblock').hidden=false;$('gout').hidden=false}
   if(st==='import'){$('gimp').hidden=false;$('gout').hidden=false}}
@@ -667,6 +668,27 @@ body{background:linear-gradient(180deg,#0a1222 0%,#0f1d35 40%,#12213a 100%) fixe
 @media (max-width:640px){.hbg::after{background:linear-gradient(180deg,rgba(6,9,15,.35) 0%,rgba(6,9,15,.85) 100%)}}
 .hbg i:only-child{opacity:1;animation:none;background-position:center 40%}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:repeating-linear-gradient(90deg,#f5c400 0 28px,transparent 28px 48px);z-index:1}
+
+
+/* entrada estilo tático */
+.gbg i{filter:grayscale(1) contrast(1.15) brightness(.6)}
+.gate .gbg::after{background:radial-gradient(ellipse at center,rgba(0,0,0,.25) 0%,rgba(0,0,0,.55) 100%)!important}
+.gate::before{display:none}
+.gate .card{width:min(350px,100%);border-radius:0;background:rgba(32,36,41,.97);border:1px solid #454b53;box-shadow:0 30px 80px rgba(0,0,0,.6);backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left;padding:30px 32px 28px}
+.gate .card::before{content:"";position:absolute;inset:7px;left:7px;right:7px;top:7px;height:auto;border-radius:0;pointer-events:none;--k:#c9ced4;
+ background:linear-gradient(var(--k),var(--k)) top left/9px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) top left/1.5px 9px no-repeat,
+ linear-gradient(var(--k),var(--k)) top right/9px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) top right/1.5px 9px no-repeat,
+ linear-gradient(var(--k),var(--k)) bottom left/9px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) bottom left/1.5px 9px no-repeat,
+ linear-gradient(var(--k),var(--k)) bottom right/9px 1.5px no-repeat,linear-gradient(var(--k),var(--k)) bottom right/1.5px 9px no-repeat}
+.gtag{display:flex;flex-direction:column;gap:6px;font:700 12px/1 "Barlow",sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#fff;margin-bottom:12px}
+.gtag svg{width:30px;height:30px;color:var(--y)}
+.gate .card h1{font:600 34px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.5px;color:#fff;margin:0 0 6px}
+.gate .card .gsub{color:#c9ccd2;font-size:14px;margin:0 0 18px}.gate .card .gsub b{color:var(--y)}
+.gate .card #gmsg{font-size:14px;color:#9ea4ab;margin:0 0 18px}
+.gate .gbtn{border-radius:0;min-height:46px;font-size:15px;text-transform:uppercase;letter-spacing:1px;background:var(--y);color:#111}
+.gate .gbtn svg{background:#fff;border-radius:50%;padding:2px;width:22px;height:22px}
+.gate .glocal{display:block;text-align:left;padding:0}
+@media (min-width:860px){.gate{place-items:center}}
 </style>
 </body>
 </html>
