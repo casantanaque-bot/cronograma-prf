@@ -117,7 +117,7 @@ button{cursor:pointer}
 @media(max-width:600px){.kpis{grid-template-columns:1fr 1fr}.kpi:last-child:nth-child(odd){grid-column:1/-1}}
 </style>
 <main class="wrap">
-  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-viatura.jpg)"></i><i style="background-image:url(hero-brasao.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
+  <section class="hero" aria-label="Capa"><div class="hbg" aria-hidden="true"><i style="background-image:url(hero-viatura.jpg)"></i></div><div class="htxt"><small>Concurso PRF</small><h2>Faixa por faixa, até a farda.</h2><p>Um cronograma por semana. Terminou antes? Já pode puxar o próximo.</p></div></section>
   <nav class="weeks" id="weeks" aria-label="Cronogramas"></nav>
   <div class="tabs" role="group" aria-label="Visão">
     <button id="tSem" aria-pressed="true">Cronograma da semana</button>
@@ -280,6 +280,7 @@ button{cursor:pointer}
 .chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;color:transparent}
 .row.done .chk{background:var(--g);border-color:var(--g);color:#fff}
 .chk svg{width:20px;height:20px}
+.chk{width:28px!important;height:28px!important;border-width:1.5px!important;justify-self:center}.chk svg{width:14px!important;height:14px!important}
 .pl{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;display:grid;place-items:center}
 .row.on .pl{background:var(--y);border-color:var(--y);color:#111}
 .pl svg{width:16px;height:16px}
@@ -800,7 +801,7 @@ body{background:linear-gradient(180deg,#0f1113 0%,#15181b 45%,#1a1d21 100%) fixe
 .gbg i,.hbg i{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:fadeSlide 28s infinite}
 .gbg i:nth-child(1){animation-delay:0s}.hbg i{animation:fadeHero 16s infinite}.hbg i:nth-child(2){animation-delay:8s}
 @keyframes fadeHero{0%{opacity:0}6%{opacity:1}50%{opacity:1}56%{opacity:0}100%{opacity:0}}
-.htxt,.hbg::after{animation:fadeHero 16s infinite}
+.hbg i{opacity:1!important;animation:none!important}.htxt,.hbg::after{animation:none;opacity:1}
 @media (prefers-reduced-motion:reduce){.htxt,.hbg::after{opacity:1}}
 .gbg i:nth-child(2){animation-delay:7s}
 .gbg i:nth-child(3){animation-delay:14s}
