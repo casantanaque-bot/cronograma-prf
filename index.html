@@ -205,6 +205,11 @@ button{cursor:pointer}
 .side{}#sideTop{flex:none}.sbot{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:6px}
 .sbot .bk{width:100%;justify-content:flex-start;min-height:36px}.sbot .sync{padding:0 4px}
 .mais{display:none!important}
+.lsw{display:inline-flex;gap:4px;background:#16191c;border:1px solid var(--line);border-radius:10px;padding:3px;vertical-align:middle}
+.lsw button{border:0;background:none;color:var(--mute);font-weight:600;font-size:15px;padding:5px 12px;border-radius:7px;display:inline-flex;align-items:center;gap:6px}
+.lsw button[aria-pressed=true]{background:#2a2f35;color:var(--ink);box-shadow:inset 0 -2px 0 var(--y)}
+.lsw em{font-style:normal;font-size:11px;font-weight:700;background:var(--y);color:#111;border-radius:6px;padding:0 6px}
+.lsub{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:6px}
 .scol{display:none;margin-left:auto;border:1px solid var(--line);background:none;border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1;color:var(--ink)}
 .snav button{position:relative}
 @media(min-width:1000px){
@@ -623,15 +628,18 @@ document.getElementById('list').addEventListener('click',e=>{
 document.getElementById('list').addEventListener('submit',async e=>{if(e.target.id!=='pdfForm')return;e.preventDefault();const f=e.target;const u=f.u.value.trim();
   if(!/^https:\/\//.test(u)){toast('O link precisa começar com https://');return}
   if(await pdfSave([...PDFS,{d:+f.d.value,t:f.t.value.trim(),u}])){toast('PDF adicionado');renderList();renderSide()}});
+function swHtml(){const n=ITEMS.filter(i=>{const r=nextRev(i.id);return r&&r<=today()}).length;
+  return `<div class="lsw"><button type="button" data-sw="sem" aria-pressed="${view==='sem'}">${esc(wName(week||curWeek()))}</button><button type="button" data-sw="rev" aria-pressed="${view==='rev'}">Revisões${n?`<em>${n}</em>`:''}</button></div>`}
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;view=b.dataset.sw;if(view==='sem'&&!week)week=curWeek();open=null;render()});
 function renderList(){
   const L=document.getElementById('list');
   if(view==='sem'){
     const its=ITEMS.filter(i=>i.w===week);
-    L.innerHTML=`<div class="lh">${wName(week)}<span>${week>LASTB?'Fechamento de edital: questões em massa, teste, pontos fracos e simulado. Ao concluir, a próxima semana é liberada.':'Siga a ordem. Terminou antes? Já pode começar o próximo.'}</span></div>`+its.map(i=>rowHtml(i,false)).join('');
+    L.innerHTML=`<div class="lh">${swHtml()}<span>${week>LASTB?'Fechamento de edital: questões em massa, teste, pontos fracos e simulado. Ao concluir, a próxima semana é liberada.':'Siga a ordem. Terminou antes? Já pode começar o próximo.'}</span></div>`+its.map(i=>rowHtml(i,false)).join('');
   }else if(view==='rev'){
     const t=today();const revToday=i=>{const h=st(i.id).rh;return h&&h.length&&h[h.length-1].d===t};const its=ITEMS.filter(i=>{const n=nextRev(i.id);return n&&n<=t||revToday(i)}).sort((a,b)=>{const x=nextRev(a.id),y=nextRev(b.id);return x<y?-1:x>y?1:b.s-a.s});
     const pend=its.filter(i=>!revToday(i));const mins=pend.reduce((s,i)=>s+RMIN[Math.min(st(i.id).rv||0,3)],0);
-    L.innerHTML=`<div class="lh">Revisões para hoje: ${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}<span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>');
+    L.innerHTML=`<div class="lh"><div>${swHtml()}<small class="lsub">${pend.length} pendente${pend.length===1?'':'s'} · cerca de ${hm(mins*60)}${its.length>pend.length?' · '+(its.length-pend.length)+' feita'+(its.length-pend.length===1?'':'s')+' hoje ✓':''}</small></div><span>Faça antes do cronograma. Abra o assunto, faça as questões e registre os acertos.</span></div>`+(its.length?its.map(i=>rowHtml(i,true)).join(''):'<div class="empty">Nenhuma revisão para hoje. Elas aparecem 7, 14, 30 e 60 dias depois que você conclui um assunto.</div>');
   }else if(view==='adm'){L.innerHTML=admHtml()+pdfAdmHtml();
   }else if(view==='alr'){L.innerHTML=alrHtml();
   }else if(view==='pdf'){L.innerHTML=pdfHtml();
